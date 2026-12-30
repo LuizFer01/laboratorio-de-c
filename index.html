@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório de C</title>
+<meta name="claude:search" content="Simulador de IDE no estilo Code::Blocks para estudar linguagem C pelo celular. O aluno digita código, compila e executa com F9, vê o Build log, o Build messages com erros traduzidos para o português, a janela do console e a depuração passo a passo. Inclui guia da tela e conteúdos das aulas iniciais de lógica e linguagem C">
+<style>*,*::before,*::after{border-radius:0!important}
+:root{color-scheme:light;--ui:#f0f0f0;--ui2:#e3e3e3;--line:#c9c9c9;--ink:#1a1a1a;--mut:#5d5d5d;--sel:#cce4f7;--accent:#1f6feb;--ok:#1a7f37;--err:#c62828;--warn:#1557b0;--code:Consolas,"Cascadia Mono","Courier New",monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--ui);color:var(--ink);font:13px/1.35 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.titlebar{display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--line);padding:4px 6px 4px 8px;min-height:38px}
+.titlebar .ico{width:30px;height:30px;padding:6px;border:1px solid transparent;background:none;border-radius:0;display:grid;grid-template-columns:1fr 1fr;gap:1px;flex:none;cursor:pointer}.titlebar .ico:hover{background:#e8e8e8;border-color:#c9c9c9}
+.titlebar .ico i{display:block;background:#7d8b99}.titlebar .ico i:nth-child(2){background:#a9b4bf}.titlebar .ico i:nth-child(3){background:#a9b4bf}
+.titlebar h1{font-size:14px;font-weight:400;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.titlebar h1 small{color:var(--mut)}
+.tb-btn{border:1px solid #9bb7d9;background:#e8f1fb;border-radius:0;padding:6px 10px;min-height:32px;cursor:pointer;white-space:nowrap;font-weight:600;color:#123d6b}
+.tb-btn.alt{background:#fff;border-color:var(--line);color:var(--ink)}
+.menubar{display:flex;background:var(--ui);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.menubar::-webkit-scrollbar{display:none}
+.menubar>button{background:none;border:0;padding:6px 9px;cursor:pointer;flex:none}
+.menubar>button:hover,.menubar>button.open{background:var(--sel)}
+#btnSym{background:#9e9e9e;color:#000}#btnSym:hover{background:#8a8a8a}
+.toolbar{display:flex;align-items:center;gap:1px;padding:3px 4px;background:var(--ui);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
+.toolbar .sep{width:1px;align-self:stretch;margin:3px 4px;background:var(--line);flex:none}
+.toolbar .grip{width:4px;align-self:stretch;margin:2px 2px;background:repeating-linear-gradient(#aaa 0 1px,transparent 1px 3px);flex:none}
+.tool{width:34px;height:34px;border:1px solid transparent;background:none;border-radius:0;display:grid;place-items:center;cursor:pointer;flex:none;position:relative}
+.tool:hover{background:#dbe9f7;border-color:#9bb7d9}
+.tool:disabled{opacity:.35;cursor:default;background:none;border-color:transparent}
+.tool svg{width:22px;height:22px}
+.tool.star::after{content:"";position:absolute;inset:-2px;border:2px solid #8a8a8a;border-radius:0;pointer-events:none}
+@media(max-width:600px){.tool{width:32px}#t_cut,#t_copy,#t_paste,#t_find,#t_paste+.sep{display:none}.tb-btn .lg{display:none}}
+.tool .kbd{position:absolute;bottom:-1px;right:0;font-size:8px;color:#666;line-height:1}
+#tip{position:fixed;z-index:60;background:#ffffe1;border:1px solid #767676;padding:5px 8px;font-size:12px;max-width:260px;pointer-events:none;display:none;box-shadow:2px 2px 4px rgba(0,0,0,.2)}
+#tip b{display:block}
+</style>
+<div id="app">
+  <div class="titlebar">
+    <button type="button" class="ico" id="btnHome" aria-label="Voltar para a tela de início" title="Tela de início"><i></i><i></i><i></i><i></i></button>
+    <h1 id="wtitle">main.c <small>· Code::Blocks <span id="ver10" role="button" tabindex="0" title="Por que 10.19?" style="cursor:pointer">10.19</span> | simulador |</small></h1>
+    <button class="tb-btn alt" id="btnTour" type="button">Guia<span class="lg"> da tela</span></button>
+    <button class="tb-btn" id="btnAulas" type="button" hidden>Aulas</button>
+  </div>
+  <nav class="menubar" id="menubar" aria-label="Menus">
+    <button type="button" data-menu="file">File</button><button type="button" data-menu="edit">Edit</button><button type="button" data-menu="view">View</button><button type="button" data-menu="project">Project</button><button type="button" data-menu="build">Build</button><button type="button" data-menu="debug">Debug</button><button type="button" data-menu="help">Help</button><button type="button" id="btnSym">Símbolos | Funções</button>
+  </nav>
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Barra de ferramentas"></div>
+
+<style>
+.main{flex:1;display:flex;min-height:0;position:relative}
+#mgmt{width:230px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.panehead{display:flex;align-items:center;justify-content:space-between;background:var(--ui);border-bottom:1px solid var(--line);padding:3px 6px;font-size:12px}
+.panehead button{border:0;background:none;cursor:pointer;width:28px;height:24px;font-size:15px;line-height:1}
+.tabs{display:flex;background:var(--ui);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:1px solid transparent;border-bottom:0;background:none;padding:5px 10px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;min-height:30px;flex:none}
+.tabs button[aria-selected=true]{background:#fff;border-color:var(--line);margin-bottom:-1px}
+.tabs svg{width:14px;height:14px}
+.mbody{flex:1;overflow:auto;padding:6px 4px;font-size:13px}
+.tree{list-style:none;margin:0;padding:0}
+.tree li{padding:3px 4px;display:flex;align-items:center;gap:6px;cursor:default;border-radius:0}
+.tree li.file{cursor:pointer;padding-left:22px}
+.tree li.file.on{background:var(--sel)}
+.tree li svg{width:16px;height:16px;flex:none}
+.mnote{margin:10px 4px 4px;padding:8px;border:0;background:#d4d4d4;color:#111;font-size:12px;border-radius:0}
+.sym{font-family:var(--code);font-size:12px}
+@media(max-width:760px){#mgmt{position:absolute;z-index:30;top:0;bottom:0;left:0;width:min(82vw,300px);box-shadow:4px 0 16px rgba(0,0,0,.25);transform:translateX(-105%)}#mgmt.show{transform:none}}
+@media(min-width:761px){#mgmt.hide{display:none}}
+</style>
+  <div class="main">
+    <aside id="mgmt" aria-label="Management">
+      <div class="panehead"><span>Management</span><button type="button" id="mgmtClose" aria-label="Fechar Management">×</button></div>
+      <div class="tabs" role="tablist" id="mtabs">
+        <button type="button" role="tab" aria-selected="true" data-mt="projects">Projects</button>
+        <button type="button" role="tab" aria-selected="false" data-mt="symbols">Symbols</button>
+        <button type="button" role="tab" aria-selected="false" data-mt="files">Files</button>
+      </div>
+      <div class="mbody" id="mbody"></div>
+    </aside>
+
+<style>
+#edcol{flex:1;display:flex;flex-direction:column;min-width:0;background:#fff}
+.ftabs{display:flex;background:var(--ui);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:none}
+.ftabs::-webkit-scrollbar{display:none}
+.ftabs .ft{display:flex;align-items:center;gap:4px;padding:0 4px 0 10px;border-right:1px solid var(--line);background:var(--ui2);white-space:nowrap;cursor:pointer;min-height:30px;flex:none}
+.ftabs .ft.on{background:#fff}
+.ftabs .ft button{border:0;background:none;cursor:pointer;width:24px;height:24px;border-radius:0}
+.ftabs .ft button:hover{background:#f3c7c7}
+#chal{display:none;align-items:center;gap:8px;background:#fff8d6;border-bottom:1px solid #e9d27a;padding:6px 10px;font-size:12px;flex:none}
+#chal.on{display:flex}
+#chal b{color:#7a5600}
+#chal span{flex:1}
+#chal button{border:1px solid #d2b44a;background:#fff;border-radius:0;padding:4px 8px;cursor:pointer}
+#chal.done{background:#e3f6e8;border-color:#9fd6ac}#chal.done b{color:var(--ok)}
+.editor{flex:1;display:flex;min-height:0;position:relative;overflow:hidden}
+.gutter{flex:none;background:#fff;color:#8a8a8a;font:14px/20px var(--code);text-align:right;user-select:none;overflow:hidden;position:relative;border-right:1px solid #eee}
+.gutter .ln{height:20px;padding:0 6px 0 22px;position:relative;white-space:nowrap}
+.gutter .ln.bp::before{content:"";position:absolute;left:5px;top:4px;width:12px;height:12px;border-radius:0;background:#d62e2e;box-shadow:inset -2px -2px 0 rgba(0,0,0,.2)}
+.gutter .ln.cur::after{content:"";position:absolute;left:4px;top:5px;border:5px solid transparent;border-left:9px solid #f2c300;filter:drop-shadow(0 0 1px #806600)}
+.gutter .ln.errl{background:#ffd8d8;color:#a00}
+.gutter .ln .chg{position:absolute;right:0;top:0;bottom:0;width:4px}
+.gutter .ln .chg.y{background:#f5d400}.gutter .ln .chg.g{background:#2ecc40}
+.codewrap{flex:1;position:relative;overflow:auto;background:#fff}
+#hl,#src{margin:0;padding:0 8px 40px 6px;font:14px/20px var(--code);white-space:pre;tab-size:4;border:0;min-height:100%;width:max-content;min-width:100%}
+#hl{position:absolute;inset:0 auto auto 0;pointer-events:none;color:#000}
+#src{position:relative;display:block;resize:none;outline:none;background:transparent;color:transparent;caret-color:#000;overflow:hidden;height:auto}
+#src::selection{background:rgba(0,120,215,.25);color:transparent}
+.hl-kw{color:#00008b;font-weight:700}.hl-ty{color:#00008b;font-weight:700}.hl-pp{color:#008000}.hl-str{color:#0000ff}.hl-chr{color:#e0a000}.hl-num{color:#f000f0}.hl-com{color:#a0a0a0}.hl-op{color:#ff0000}.hl-fn{color:#000}
+.lnbg{position:absolute;left:0;right:0;height:20px;pointer-events:none}
+.lnbg.cur{background:#fff7c2}.lnbg.err{background:#ffe3e3}
+#findbar{display:none;align-items:center;gap:6px;padding:5px 8px;background:var(--ui);border-bottom:1px solid var(--line);flex:none}
+#findbar.on{display:flex}
+#findbar input{font:16px var(--code);padding:4px 6px;border:1px solid #999;width:min(260px,50vw)}
+#findbar button{border:1px solid var(--line);background:#fff;padding:5px 9px;cursor:pointer;border-radius:0}
+</style>
+    <section id="edcol" aria-label="Editor">
+      <div class="ftabs" id="ftabs"></div>
+      <div id="findbar"><label for="findq">Find:</label><input id="findq" type="search" autocomplete="off"><button type="button" id="findnext">Próximo</button><button type="button" id="findclose" aria-label="Fechar busca">×</button><span id="findinfo" style="color:var(--mut)"></span></div>
+      <div id="chal"><b id="chalt">Desafio</b><span id="chald"></span><button type="button" id="chalx">Sair do desafio</button></div>
+      <div class="editor">
+        <div class="gutter" id="gutter" aria-label="Números das linhas"></div>
+        <div class="codewrap" id="codewrap">
+          <div id="lnbgs" aria-hidden="true"></div>
+          <pre id="hl" aria-hidden="true"></pre>
+          <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Código fonte"></textarea>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<style>
+#logs{flex:none;height:22vh;min-height:110px;background:#fff;border-top:1px solid var(--line);display:flex;flex-direction:column}
+#logs.min{height:auto;min-height:0}
+#logs.min .lbody{display:none}
+#logs .panehead{cursor:default}
+.lbody{flex:1;overflow:auto;position:relative}
+.logtxt{margin:0;padding:6px 8px;font:12px/1.45 var(--code);white-space:pre-wrap;word-break:break-word}
+.logtxt .e{color:var(--err)}.logtxt .w{color:var(--warn)}.logtxt .g{color:#6b6b6b}.logtxt .o{color:var(--ok)}
+table.bm{border-collapse:collapse;width:100%;font:12px/1.4 var(--code)}
+table.bm th{position:sticky;top:0;background:#fafafa;text-align:left;font-weight:400;border-bottom:1px solid #ddd;padding:3px 6px}
+table.bm td{padding:3px 6px;vertical-align:top;border-bottom:1px solid #f0f0f0}
+table.bm td.f{white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+table.bm td.l{width:44px;text-align:right}
+table.bm tr.e td{color:var(--err)}table.bm tr.w td{color:var(--warn)}table.bm tr.n td{color:#555}
+table.bm tr.click{cursor:pointer}table.bm tr.click:hover td{background:#f2f7fd}
+table.bm tr.pt td{color:#0d5e2a;font-family:"Segoe UI",system-ui,sans-serif;font-size:12.5px;background:#f2fbf4;border-bottom:1px solid #d9efdf}
+table.bm tr.pt td b{font-weight:600}
+.dbg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0;height:100%}
+.dbg>div{overflow:auto;border-right:1px solid #eee}
+.dbg h3{margin:0;font-size:12px;font-weight:600;background:#fafafa;border-bottom:1px solid #ddd;padding:4px 8px;position:sticky;top:0}
+@media(max-width:600px){.dbg{grid-template-columns:1fr}.dbg>div{border-right:0}}
+@media(max-width:600px){table.bm th:first-child,table.bm td.f,table.bm tr.pt td:first-child{display:none}}
+.empty{padding:14px;color:var(--mut);font-size:12.5px}
+</style>
+  <section id="logs" aria-label="Logs & others">
+    <div class="panehead"><span>Logs &amp; others</span><span><button type="button" id="logsMin" aria-label="Minimizar Logs">▾</button></span></div>
+    <div class="tabs" role="tablist" id="ltabs">
+      <button type="button" role="tab" aria-selected="false" data-lt="cb"><svg viewBox="0 0 16 16"><path d="M3 2h7l3 3v9H3z" fill="#fff" stroke="#777"/><path d="M5 7h6M5 9h6M5 11h4" stroke="#e08a00"/></svg>Code::Blocks</button>
+      <button type="button" role="tab" aria-selected="false" data-lt="search"><svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4" fill="#cfe5ff" stroke="#3567a8"/><path d="M9.5 9.5l4 4" stroke="#3567a8" stroke-width="2"/></svg>Search results</button>
+      <button type="button" role="tab" aria-selected="true" data-lt="blog"><svg viewBox="0 0 16 16"><use href="#i-gear"/></svg>Build log</button>
+      <button type="button" role="tab" aria-selected="false" data-lt="bmsg"><svg viewBox="0 0 16 16"><path d="M8 1c3 0 5 2 5 5 0 3-5 9-5 9S3 9 3 6c0-3 2-5 5-5z" fill="#d93a3a"/><circle cx="8" cy="6" r="2" fill="#fff"/></svg>Build messages</button>
+      <button type="button" role="tab" aria-selected="false" data-lt="dbg"><svg viewBox="0 0 16 16"><use href="#i-gear"/></svg>Debugger</button>
+    </div>
+    <div class="lbody" id="lbody"></div>
+  </section>
+
+<style>
+#keybar{display:none;gap:4px;padding:4px;background:#dfe3e8;border-top:1px solid var(--line);overflow-x:auto;flex:none;scrollbar-width:none}
+#keybar::-webkit-scrollbar{display:none}
+#keybar button{min-width:38px;height:36px;border:1px solid #b9c0c8;background:#fff;border-radius:0;font:15px var(--code);cursor:pointer;flex:none;padding:0 8px}
+#keybar button.wide{font:12px "Segoe UI",system-ui,sans-serif}
+@media(pointer:coarse),(max-width:760px){#keybar{display:flex}}
+.status{display:flex;background:var(--ui);border-top:1px solid var(--line);font-size:12px;overflow-x:auto;scrollbar-width:none;flex:none}
+.status::-webkit-scrollbar{display:none}
+.status span{padding:3px 10px;border-left:1px solid var(--line);white-space:nowrap}
+.status span:first-child{border-left:0;flex:1;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.status .hide-s{display:none}}
+</style>
+  <div class="status" id="status"><span id="stpath">C:\Users\Aluno\Desktop\main.c</span><span class="hide-s">C/C++</span><span class="hide-s">Windows (CR+LF)</span><span>WINDOWS-1252</span><span id="stpos">Line 1, Col 1, Pos 0</span><span class="hide-s">Insert</span><span id="stmod">Read/Write</span><span class="hide-s">default</span></div>
+</div>
+
+<style>
+.menu{position:fixed;z-index:70;background:#f2f2f2;border:1px solid #979797;box-shadow:3px 3px 6px rgba(0,0,0,.25);padding:2px;min-width:250px;max-width:94vw;max-height:80vh;overflow:auto}
+.menu button{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:6px;width:100%;text-align:left;border:0;background:none;padding:6px 10px 6px 4px;cursor:pointer;min-height:34px}
+.menu button:hover:not(:disabled){background:var(--sel)}
+.menu button:disabled{color:#999;cursor:default}
+.menu button small{display:block;color:#6a6a6a;font-size:11px}
+.menu button kbd{font:11px "Segoe UI",sans-serif;color:#555}
+.menu hr{border:0;border-top:1px solid #ccc;margin:2px 4px}
+.menu svg{width:16px;height:16px}
+.dlg-back{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.25);display:grid;place-items:center;padding:12px}
+.dlg{background:#fff;border:1px solid #888;box-shadow:0 8px 30px rgba(0,0,0,.35);width:min(460px,100%);max-height:90vh;display:flex;flex-direction:column}
+.dlg .dh{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 12px;border-bottom:1px solid #ddd;font-size:13px}
+.dlg .dh button{border:0;background:none;width:34px;height:30px;font-size:18px;cursor:pointer}
+.dlg .dh button:hover{background:#e81123;color:#fff}
+.dlg .db{padding:14px;overflow:auto;font-size:13.5px;line-height:1.5}
+.dlg .df{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px;background:#f0f0f0;border-top:1px solid #ddd;flex-wrap:wrap}
+.dlg .df button{min-width:88px;min-height:34px;border:1px solid #adadad;background:#e1e1e1;cursor:pointer}
+.dlg .df button.pri{border-color:#0078d7;background:#e5f1fb}
+.dlg input[type=text]{width:100%;font:16px var(--code);padding:6px 8px;border:1px solid #7a7a7a}
+.dlg .flist{border:1px solid #ccc;max-height:240px;overflow:auto;margin:8px 0}
+.dlg .flist button{display:flex;gap:8px;align-items:center;width:100%;border:0;background:#fff;padding:8px;text-align:left;cursor:pointer;border-bottom:1px solid #eee}
+.dlg .flist button:hover{background:var(--sel)}
+.dlg .note{background:#fff8d6;border:1px solid #ecd67f;padding:8px 10px;font-size:12.5px;margin-top:10px}
+.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.symb{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #d5dbe2;background:#f7f9fb;border-radius:0;padding:8px 4px;cursor:pointer;font-size:11.5px;line-height:1.2;min-height:64px;text-align:center}.symb.on{border-color:#1f6feb;background:#e8f1fd}.symb .sy{font:700 18px var(--code);color:#c00}.symd{margin-top:12px;border-top:1px solid #e3e7ec;padding-top:10px}.symd .sybig{font:700 30px var(--code);color:#c00}.symd pre{font:13px var(--code);background:#f4f6f8;padding:8px;border-radius:0;overflow-x:auto}
+.symdlg{background:#161616;border-color:#000;color:#e6edf3}
+.symdlg .dh{background:#0c0c0c;border-color:#333;color:#e6edf3}.symdlg .dh button{color:#e6edf3}
+.symdlg .db p{color:#bbb!important}
+.symdlg .symb{background:#000;border-color:#000;color:#fff}.symdlg .symb:hover{border-color:#000}
+.symdlg .symb.on,.symdlg .symb.on:hover{background:#fff;border-color:#fff;color:#000}.symdlg .symb.on .sy{color:#000}
+.symdlg .symb .sy,.symdlg .symd .sybig{color:#fff}
+.symdlg .symd{border-color:#333}.symdlg .symd b{color:#fff}
+.symdlg .symd pre{background:#0c0c0c;color:#e6e6e6;border:1px solid #333}
+.symdlg .symd .btn.sec{background:transparent;color:#3ddc84;border-color:#3ddc84}
+.symdlg{position:relative}
+.eggdlg .db p{color:#e6e6e6!important;font-size:15px;line-height:1.55}.eggdlg .db b{color:#fff}.sympop{position:absolute;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px;z-index:5}.sympop[hidden]{display:none}.spbox{position:relative;background:#fff;color:#111;border:1px solid #000;border-radius:0;width:min(420px,100%);padding:18px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}.spbox .spx{position:absolute;top:6px;right:6px;width:40px;height:40px;border:1px solid #111;background:#111;color:#fff;border-radius:0;cursor:pointer;font-size:16px}.spbox .sybig{font:700 34px var(--code);color:#000}.spbox b{display:block;font-size:17px;margin:4px 0}.spbox p{color:#333!important;font-size:15px;line-height:1.5}.spbox pre{font:14px var(--code);background:#f2f2f2;color:#111;border:1px solid #ccc;padding:10px;border-radius:0;overflow-x:auto;margin:8px 0 0}
+.symdlg .df{background:#0c0c0c;border-color:#333}.symdlg .df button{background:#222;color:#eee;border-color:#555}
+.qmark{flex:none;width:34px;height:34px;border-radius:0;background:#1f6feb;color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
+</style>
+
+<style>
+#con{position:fixed;z-index:50;right:14px;top:120px;width:min(640px,calc(100vw - 20px));height:min(380px,55vh);display:none;flex-direction:column;background:#0c0c0c;border:1px solid #3b3b3b;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#con.on{display:flex}
+#con.minz{height:auto}#con.minz .cbody{display:none}
+#con .ch{display:flex;align-items:center;background:#fff;color:#000;font-size:12px;height:32px;flex:none;cursor:move;user-select:none}
+#con .ch .ct{flex:1;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#con .ch button{width:44px;height:32px;border:0;background:none;cursor:pointer;font-size:14px}
+#con .ch button:hover{background:#e5e5e5}#con .ch button.x:hover{background:#e81123;color:#fff}
+.cbody{flex:1;overflow:auto;padding:6px 8px;font:14px/1.3 var(--code);color:#cccccc;white-space:pre-wrap;word-break:break-word;cursor:text}
+.cbody .inp{color:#cccccc}
+.cbody input{background:transparent;border:0;outline:0;color:#fff;font:16px/1.3 var(--code);width:60%;min-width:6ch;padding:0;caret-color:#fff}
+.cbody .blink{display:inline-block;width:.6em;height:1em;background:#ccc;vertical-align:text-bottom;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.cfoot{display:none;gap:6px;padding:6px;background:#1b1b1b;border-top:1px solid #333;flex:none}
+.cfoot.on{display:flex}
+.cfoot input{flex:1;font:16px var(--code);background:#000;color:#fff;border:1px solid #555;padding:6px}
+.cfoot button{border:1px solid #555;background:#2d2d2d;color:#fff;padding:0 14px;cursor:pointer}
+#conchip{position:fixed;z-index:49;right:10px;bottom:120px;display:none;background:#0c0c0c;color:#fff;border:1px solid #555;padding:8px 12px;border-radius:0;cursor:pointer;font:13px var(--code)}
+#conchip.on{display:block}
+@media(max-width:760px){#con{left:6px;right:6px;width:auto;top:auto;bottom:6px;height:52vh}}
+</style>
+<div id="con" role="dialog" aria-label="Console do programa">
+  <div class="ch" id="conhead"><span class="ct" id="contitle">C:\Users\Aluno\Desktop\main.exe</span><button type="button" id="conmin" aria-label="Minimizar console">—</button><button type="button" class="x" id="conx" aria-label="Fechar console">✕</button></div>
+  <div class="cbody" id="cbody" tabindex="0"></div>
+  <div class="cfoot" id="cfoot"><input id="cin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Entrada do programa" enterkeyhint="send"><button type="button" id="cinsend">Enter</button></div>
+</div>
+<button type="button" id="conchip">Console ▴</button>
+
+<style>
+#drawer{position:fixed;z-index:65;top:0;right:0;bottom:0;width:min(560px,100vw);background:#fbfbfd;box-shadow:-6px 0 30px rgba(0,0,0,.25);transform:translateX(102%);transition:transform .22s;display:flex;flex-direction:column}
+#drawer.on{transform:none}
+.dwh{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#111;color:#fff}
+.dwh h2{margin:0;font-size:17px;flex:1}
+.dwh button{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:0;min-width:40px;min-height:36px;cursor:pointer;font-size:15px}
+.dwnav{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;background:#f2f2f2;border-bottom:1px solid #d6d6d6;flex:none;scrollbar-width:none}
+.dwnav::-webkit-scrollbar{display:none}
+.dwnav button{flex:none;border:1px solid #c6c6c6;background:#fff;border-radius:0;padding:6px 12px;cursor:pointer;min-height:34px}
+.dwnav button.on{background:#111;color:#fff;border-color:#111}
+.dwb{flex:1;overflow:auto;padding:14px 16px 40px;font-size:15px;line-height:1.55}
+.dwb h3{font-size:19px;margin:6px 0 4px;color:#111;line-height:1.2}
+.dwb h4{font-size:15px;margin:18px 0 6px;color:#333}
+.dwb p{margin:6px 0}
+.dwb ul{margin:6px 0;padding-left:20px}
+.dwb li{margin:3px 0}
+.dwb code{font-family:var(--code);background:#eef1f5;padding:1px 4px;border-radius:0;font-size:13.5px}
+.dwb pre{font:13px/1.45 var(--code);background:#fff;border:1px solid #d9dee5;padding:10px;overflow-x:auto;margin:6px 0;border-radius:0}
+.card{background:#fff;border:1px solid #dbe2ea;border-radius:0;padding:12px;margin:10px 0}
+.card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{border:1px solid #111;background:#111;color:#fff;border-radius:0;padding:8px 12px;min-height:40px;cursor:pointer;font-weight:600}
+.btn.sec{background:#fff;color:#111}
+.btn.ok{background:#333;border-color:#333}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:0;background:#eef1f5;color:#43536a;margin-right:4px}
+.tag.done{background:#dff3e4;color:var(--ok)}
+.quiz .q{margin:12px 0}
+.quiz .q p{font-weight:600;margin-bottom:6px}
+.quiz label{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border:1px solid #e0e5ea;border-radius:0;margin:4px 0;cursor:pointer;background:#fff}
+.quiz label.right{border-color:#7fc794;background:#eaf7ee}
+.quiz label.wrong{border-color:#e7a2a2;background:#fdeeee}
+.quiz input{margin-top:4px;width:18px;height:18px;flex:none}
+.quiz .fb{font-size:13.5px;color:#334;margin:4px 2px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:baseline}
+.kv kbd,.dwb kbd{font:12.5px var(--code);background:#fff;border:1px solid #b9c0c8;border-bottom-width:2px;border-radius:0;padding:1px 6px;white-space:nowrap}
+.icorow{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
+.icorow .ib{width:38px;height:38px;border:1px solid #d5dbe2;background:var(--ui);border-radius:0;display:grid;place-items:center}
+.icorow svg{width:24px;height:24px}
+.sw{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #e0e5ea;border-radius:0;margin:6px 0;cursor:pointer;background:#fff}.sw input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#111}.sw small{display:block;color:#5d6b7a;font-size:12.5px}
+.dwnav button:disabled{opacity:.55;cursor:default}.dwnav button.adm{border-color:#b98b00;color:#7a5600}.dwnav button.adm.on{background:#7a5600;color:#fff}
+.drive{background:#f2f2f2;border:1px solid #bbb;border-radius:0;padding:10px 12px;margin:10px 0}
+.errt{width:100%;border-collapse:collapse;font-size:13.5px}
+.errt td{border-bottom:1px solid #e3e7ec;padding:7px 4px;vertical-align:top}
+.errt td:first-child{font-family:var(--code);font-size:12.5px;color:var(--err);width:46%}
+@media(max-width:600px){.errt tr{display:grid}.errt td:first-child{width:auto;border-bottom:0;padding-bottom:0}}
+</style>
+<aside id="drawer" aria-label="Aulas e guia">
+  <div class="dwh"><h2 id="dwtitle">Aulas</h2><button type="button" id="dwclose" aria-label="Fechar">✕</button></div>
+  <div class="dwnav" id="dwnav"></div>
+  <div class="dwb" id="dwb"></div>
+</aside>
+
+<style>
+#tour{position:fixed;inset:0;z-index:90;display:none}
+#tour.on{display:block}
+#tour .hole{position:fixed;border:3px solid #9e9e9e;border-radius:0;box-shadow:0 0 0 9999px rgba(0,0,0,.65);pointer-events:none}
+#tour .tc{position:fixed;background:#fff;border-radius:0;box-shadow:0 10px 40px rgba(0,0,0,.4);padding:14px;width:min(360px,calc(100vw - 20px));font-size:14.5px;line-height:1.5}
+#tour .tc h3{margin:0 0 6px;font-size:16px;color:#111}
+#tour .tc p{margin:4px 0}
+#tour .tc .tn{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+#tour .tc .tn span{color:var(--mut);font-size:12px}
+#toast{position:fixed;z-index:95;left:50%;bottom:70px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:0;font-size:14px;max-width:92vw;display:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+</style>
+<style>
+#intro{position:fixed;inset:0;z-index:85;background:#111;color:#fff;overflow:auto;display:none}
+#intro.on{display:block}
+#intro .in{max-width:760px;margin:0 auto;padding:28px 20px 40px}
+#intro .badge{display:inline-flex;gap:8px;align-items:center;background:#2a2a2a;border-radius:0;padding:5px 12px;font-size:13px}
+#intro h2{font-size:clamp(28px,6vw,44px);line-height:1.08;margin:8px 0 14px;text-align:center}
+#intro .lead{font-size:17px;line-height:1.55;color:#d0d0d0;margin:0 0 18px;text-align:justify;hyphens:none}
+#intro .shot{background:#f0f0f0;border-radius:0;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.35);margin:18px 0;color:#1a1a1a}
+#intro .shot .bar{display:flex;gap:4px;align-items:center;padding:6px 8px;border-bottom:1px solid #c9c9c9;background:#f0f0f0}
+#intro .shot .bar svg{width:24px;height:24px}
+#intro .shot .bar .hi{outline:2px solid #555;border-radius:0}
+#intro .shot .ar{display:grid;grid-template-columns:28% 1fr;min-height:120px}
+#intro .shot .ar div{padding:8px;font:12px/1.5 var(--code)}
+#intro .shot .ws{background:#fff;border-right:1px solid #c9c9c9;font-family:"Segoe UI",system-ui,sans-serif!important}
+#intro .shot .cd{background:#fff}
+#intro .shot .lg{grid-column:1/-1;border-top:1px solid #c9c9c9;background:#fff;color:#1a7f37}
+#intro .why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 22px}
+#intro .why div{background:#1c1c1c;border:1px solid #3a3a3a;border-radius:0;padding:12px;font-size:15px;line-height:1.45}
+#intro .why b{display:block;color:#fff;margin-bottom:2px}
+#intro h3{font-size:22px;margin:26px 0 10px;text-align:center}
+@media(max-width:520px){#intro .why{grid-template-columns:1fr}}
+#intro .go{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:16px}
+#intro .go button{min-height:48px;padding:0 20px;border-radius:0;font-size:16px;font-weight:700;cursor:pointer;border:0;background:#fff;color:#111}
+#intro .go span{color:#aaa;font-size:14px}
+#intro .lead.fim{font-size:16px;text-align:justify;margin-top:4px}
+@media (min-width:820px) and (orientation:landscape){
+#intro.on{display:flex}
+#intro .in{max-width:none;width:100%;margin:auto;padding:3vh 3vw;display:grid;grid-template-columns:1.1fr 1fr;grid-template-areas:"t t" "a b" "f f" "g g";column-gap:3vw;row-gap:3vh;align-items:start}
+#intro h2{grid-area:t;font-size:clamp(44px,4.4vw,96px);margin:0}
+#intro .colA{grid-area:a}#intro .colB{grid-area:b}
+#intro .lead{font-size:clamp(18px,1.45vw,32px);line-height:1.6;margin:0}
+#intro .shot{margin:3vh 0 0}
+#intro .shot .bar{padding:.6vw .8vw;gap:.4vw}
+#intro .shot .bar svg{width:clamp(24px,2vw,44px);height:clamp(24px,2vw,44px)}
+#intro .shot .ar div{font-size:clamp(12px,1.1vw,24px);padding:1vw 1.2vw}
+#intro h3{font-size:clamp(22px,1.9vw,42px);margin:0 0 2.2vh}
+#intro .why{grid-template-columns:repeat(2,minmax(0,1fr));gap:1vw;margin:0}
+#intro .why div{font-size:clamp(15px,1.15vw,26px);padding:1.2vw}
+#intro .lead.fim{grid-area:f;font-size:clamp(16px,1.45vw,32px);line-height:1.6;margin:0;text-align:justify}
+#intro .go{grid-area:g;margin-top:0}
+#intro .go button{min-height:clamp(48px,3.6vw,76px);padding:0 2vw;font-size:clamp(16px,1.2vw,26px)}
+}
+</style>
+<div id="intro" role="dialog" aria-modal="true" aria-label="O que é o Code::Blocks"><div class="in">
+ <h2>O que é o Code::Blocks?</h2>
+ <div class="colA">
+ <p class="lead">Alunos, o Code::Blocks é a <b>IDE</b> que vamos usar nas nossas aulas | ambiente de desenvolvimento integrado | É nele que vocês vão escrever o código no <b>editor</b>, transformar esse código em programa com o <b>compilador</b> e enxergar os <b>erros</b> quando algo não sair como esperado</p>
+ <div class="shot" aria-hidden="true"><div class="bar"><svg><use href="#i-new"/></svg><svg><use href="#i-save"/></svg><svg><use href="#i-saveall"/></svg><span style="width:10px"></span><svg class="hi"><use href="#i-buildrun"/></svg></div><div class="ar" style="grid-template-columns:1fr;min-height:0"><div class="cd" style="padding:12px 14px"><span style="color:#008000">#include &lt;stdio.h&gt;</span><br><b style="color:#00008b">int</b> main() {<br>&nbsp;&nbsp;&nbsp;&nbsp;printf(<span style="color:#00f">"Ola!"</span>);<br>&nbsp;&nbsp;&nbsp;&nbsp;<b style="color:#00008b">return</b> 0;<br>}</div></div></div>
+ </div>
+ <div class="colB">
+ <h3>Por que usamos o Code::Blocks na disciplina?</h3>
+ <div class="why">
+  <div><b>Gratuito</b>Vocês podem instalar em casa sem pagar nada, porque ele é de código aberto</div>
+  <div><b>Leve</b>Ele roda bem nos computadores do nosso laboratório, até nos mais simples</div>
+  <div><b>Já vem com o compilador</b>Na versão com MinGW, o gcc já vem junto, e é ele que compila os nossos códigos em C</div>
+  <div><b>Mostra os erros</b>Ele aponta a linha e o motivo do erro, e isso ajuda muito quem está começando</div>
+ </div>
+ </div>
+ <p class="lead fim">Preparei este projeto para vocês treinarem em casa, até pelo celular. Antes de começar, façam o guia e conheçam cada parte da tela. Quando terminarem, o sistema fica liberado</p>
+ <div class="go"><button type="button" id="introGo">Começar o guia da tela</button><button type="button" id="introBack" hidden>Voltar ao sistema</button></div>
+</div></div>
+<div id="tour"><div class="hole" id="thole"></div><div class="tc" id="tcard"></div></div>
+<div id="toast" role="status"></div>
+<div id="tip"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5z" fill="#fff" stroke="#6b6b6b"/><path d="M15 2v4h4" fill="#e6e6e6" stroke="#6b6b6b"/><circle cx="17" cy="17" r="5" fill="#f4c20d" stroke="#a87f00"/><path d="M17 14v6M14 17h6" stroke="#fff" stroke-width="2"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M2 6h7l2 2h10v12H2z" fill="#f6d36b" stroke="#a7811c"/><path d="M2 20l3-9h18l-3 9z" fill="#ffe08a" stroke="#a7811c"/><path d="M15 3l3 3-3 3" fill="none" stroke="#2a7bd4" stroke-width="2"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M3 3h15l3 3v15H3z" fill="#3d6fb6" stroke="#22457a"/><rect x="6" y="3" width="10" height="7" fill="#e9eef5"/><rect x="13" y="4" width="2" height="5" fill="#22457a"/><rect x="6" y="13" width="12" height="8" fill="#fff"/></symbol>
+    <symbol id="i-saveall" viewBox="0 0 24 24"><g transform="translate(4 0) scale(.82)"><path d="M3 3h15l3 3v15H3z" fill="#5f8acb" stroke="#22457a"/><rect x="6" y="3" width="10" height="7" fill="#e9eef5"/><rect x="6" y="13" width="12" height="8" fill="#fff"/></g><g transform="translate(0 5) scale(.82)"><path d="M3 3h15l3 3v15H3z" fill="#3d6fb6" stroke="#22457a"/><rect x="6" y="3" width="10" height="7" fill="#e9eef5"/><rect x="6" y="13" width="12" height="8" fill="#fff"/></g></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6L4 11l5 5" fill="none" stroke="#2f8a2f" stroke-width="2.5"/><path d="M4 11h10a6 6 0 010 12h-2" fill="none" stroke="#2f8a2f" stroke-width="2.5"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 6l5 5-5 5" fill="none" stroke="#6b6b6b" stroke-width="2.5"/><path d="M20 11H10a6 6 0 000 12h2" fill="none" stroke="#6b6b6b" stroke-width="2.5"/></symbol>
+    <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="7" cy="18" r="3" fill="none" stroke="#555" stroke-width="2"/><circle cx="17" cy="18" r="3" fill="none" stroke="#555" stroke-width="2"/><path d="M8.5 15.5L16 3M15.5 15.5L8 3" stroke="#777" stroke-width="2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 6h9l3 3v13H8z" fill="#fff" stroke="#666"/><path d="M4 2h9l2 2v2H8v12H4z" fill="#f2f2f2" stroke="#666"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><rect x="3" y="4" width="13" height="17" rx="0" fill="#c9a26b" stroke="#80612f"/><rect x="7" y="2" width="5" height="4" fill="#ddd" stroke="#666"/><path d="M10 9h8l3 3v10H10z" fill="#fff" stroke="#666"/></symbol>
+    <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="#d7ebff" stroke="#3567a8" stroke-width="2"/><path d="M14.5 14.5l6 6" stroke="#3567a8" stroke-width="3"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 2l1.6 2.7 3-.9.6 3.1 3 .9-.9 3 2.4 2.1-2.4 2.1.9 3-3 .9-.6 3.1-3-.9L12 22l-1.6-2.7-3 .9-.6-3.1-3-.9.9-3L2.3 11l2.4-2.1-.9-3 3-.9.6-3.1 3 .9z" fill="#f2c94c" stroke="#9a7a10"/><circle cx="12" cy="12" r="3.6" fill="#fff8d8" stroke="#9a7a10"/></symbol>
+    <symbol id="i-run" viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z" fill="#2fb12f" stroke="#1a6e1a"/></symbol>
+    <symbol id="i-buildrun" viewBox="0 0 24 24"><g transform="scale(.72)"><path d="M12 2l1.6 2.7 3-.9.6 3.1 3 .9-.9 3 2.4 2.1-2.4 2.1.9 3-3 .9-.6 3.1-3-.9L12 22l-1.6-2.7-3 .9-.6-3.1-3-.9.9-3L2.3 11l2.4-2.1-.9-3 3-.9.6-3.1 3 .9z" fill="#f2c94c" stroke="#9a7a10"/><circle cx="12" cy="12" r="3.6" fill="#fff8d8" stroke="#9a7a10"/></g><path d="M11 10l11 6.5L11 23z" fill="#2fb12f" stroke="#1a6e1a"/></symbol>
+    <symbol id="i-rebuild" viewBox="0 0 24 24"><path d="M19 8a8 8 0 10.5 7" fill="none" stroke="#2c7bd6" stroke-width="2.5"/><path d="M20 3v6h-6" fill="none" stroke="#2c7bd6" stroke-width="2.5"/><circle cx="12" cy="12" r="3" fill="#f2c94c" stroke="#9a7a10"/></symbol>
+    <symbol id="i-abort" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="0" fill="#8e8e8e"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.5"/></symbol>
+    <symbol id="i-debug" viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z" fill="#e2453c" stroke="#8d1d17"/></symbol>
+    <symbol id="i-tocursor" viewBox="0 0 24 24"><path d="M3 4l9 8-9 8z" fill="#e2453c" stroke="#8d1d17"/><path d="M14 5v14M18 9v6" stroke="#333" stroke-width="2"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 7h10a5 5 0 010 10H9" fill="none" stroke="#2c7bd6" stroke-width="2.5"/><path d="M11 13l-4 4 4 4" fill="none" stroke="#2c7bd6" stroke-width="2.5"/><path d="M3 3h18" stroke="#888" stroke-width="2"/></symbol>
+    <symbol id="i-stepin" viewBox="0 0 24 24"><path d="M12 3v12" stroke="#2c7bd6" stroke-width="2.5"/><path d="M7 11l5 5 5-5" fill="none" stroke="#2c7bd6" stroke-width="2.5"/><path d="M5 20h14" stroke="#888" stroke-width="2"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="0" fill="#e2453c"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.5"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" fill="#fff" stroke="#555"/><rect x="2" y="3" width="6" height="18" fill="#cfe1f5" stroke="#555"/></symbol>
+    <symbol id="i-logs" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" fill="#fff" stroke="#555"/><rect x="2" y="14" width="20" height="7" fill="#cfe1f5" stroke="#555"/></symbol>
+    <symbol id="i-ws" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#3b82d6"/><path d="M4 8.5L8 5l4 3.5V12H4z" fill="#fff"/></symbol>
+    <symbol id="i-cfile" viewBox="0 0 16 16"><path d="M3 1h7l3 3v11H3z" fill="#fff" stroke="#777"/><text x="5" y="12" font-size="7" font-family="Arial" font-weight="700" fill="#1f5fae">c</text></symbol>
+  </defs>
+</svg>
+
+<script src="c.js"></script>
+<script>
+{
+const CPMAP={"\u20ac": "\u00c7", "\u201a": "\u00e9", "\u0192": "\u00e2", "\u201e": "\u00e4", "\u2026": "\u00e0", "\u2020": "\u00e5", "\u2021": "\u00e7", "\u02c6": "\u00ea", "\u2030": "\u00eb", "\u0160": "\u00e8", "\u2039": "\u00ef", "\u0152": "\u00ee", "\u017d": "\u00c4", "\u2018": "\u00e6", "\u2019": "\u00c6", "\u201c": "\u00f4", "\u201d": "\u00f6", "\u2022": "\u00f2", "\u2013": "\u00fb", "\u2014": "\u00f9", "\u02dc": "\u00ff", "\u2122": "\u00d6", "\u0161": "\u00dc", "\u203a": "\u00f8", "\u0153": "\u00a3", "\u017e": "\u00d7", "\u0178": "\u0192", "\u00a0": "\u00e1", "\u00a1": "\u00ed", "\u00a2": "\u00f3", "\u00a3": "\u00fa", "\u00a4": "\u00f1", "\u00a5": "\u00d1", "\u00a6": "\u00aa", "\u00a7": "\u00ba", "\u00a8": "\u00bf", "\u00a9": "\u00ae", "\u00aa": "\u00ac", "\u00ab": "\u00bd", "\u00ac": "\u00bc", "\u00ad": "\u00a1", "\u00ae": "\u00ab", "\u00af": "\u00bb", "\u00b0": "\u2591", "\u00b1": "\u2592", "\u00b2": "\u2593", "\u00b3": "\u2502", "\u00b4": "\u2524", "\u00b5": "\u00c1", "\u00b6": "\u00c2", "\u00b7": "\u00c0", "\u00b8": "\u00a9", "\u00b9": "\u2563", "\u00ba": "\u2551", "\u00bb": "\u2557", "\u00bc": "\u255d", "\u00bd": "\u00a2", "\u00be": "\u00a5", "\u00bf": "\u2510", "\u00c0": "\u2514", "\u00c1": "\u2534", "\u00c2": "\u252c", "\u00c3": "\u251c", "\u00c4": "\u2500", "\u00c5": "\u253c", "\u00c6": "\u00e3", "\u00c7": "\u00c3", "\u00c8": "\u255a", "\u00c9": "\u2554", "\u00ca": "\u2569", "\u00cb": "\u2566", "\u00cc": "\u2560", "\u00cd": "\u2550", "\u00ce": "\u256c", "\u00cf": "\u00a4", "\u00d0": "\u00f0", "\u00d1": "\u00d0", "\u00d2": "\u00ca", "\u00d3": "\u00cb", "\u00d4": "\u00c8", "\u00d5": "\u0131", "\u00d6": "\u00cd", "\u00d7": "\u00ce", "\u00d8": "\u00cf", "\u00d9": "\u2518", "\u00da": "\u250c", "\u00db": "\u2588", "\u00dc": "\u2584", "\u00dd": "\u00a6", "\u00de": "\u00cc", "\u00df": "\u2580", "\u00e0": "\u00d3", "\u00e1": "\u00df", "\u00e2": "\u00d4", "\u00e3": "\u00d2", "\u00e4": "\u00f5", "\u00e5": "\u00d5", "\u00e6": "\u00b5", "\u00e7": "\u00fe", "\u00e8": "\u00de", "\u00e9": "\u00da", "\u00ea": "\u00db", "\u00eb": "\u00d9", "\u00ec": "\u00fd", "\u00ed": "\u00dd", "\u00ee": "\u00af", "\u00ef": "\u00b4", "\u00f0": "\u00ad", "\u00f1": "\u00b1", "\u00f2": "\u2017", "\u00f3": "\u00be", "\u00f4": "\u00b6", "\u00f5": "\u00a7", "\u00f6": "\u00f7", "\u00f7": "\u00b8", "\u00f8": "\u00b0", "\u00f9": "\u00a8", "\u00fa": "\u00b7", "\u00fb": "\u00b9", "\u00fc": "\u00b3", "\u00fd": "\u00b2", "\u00fe": "\u25a0", "\u00ff": "\u00a0"};
+CLab.setCodepage(CPMAP);
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DIR="C:\\Users\\Aluno\\Desktop\\";
+const isMobile=()=>matchMedia("(max-width:760px)").matches;
+
+/* ---------- Conteudo das aulas ---------- */
+const EX={
+a3c1:{name:"aula03_codigo1.c",title:"Código 1 · Estrutura básica",code:`#include <stdio.h>
+
+int main() {
+    // código principal aqui
+    printf("Ola! Frase de exemplo \\n");
+    return 0;
+}
+`},
+a3c1b:{name:"aula03_comentarios.c",title:"Comentário de várias linhas",code:`#include <stdio.h>
+
+int main() {
+    /* simples código
+    principal aqui */
+    printf("Ola! Frase de exemplo \\n");
+    return 0;
+}
+`},
+a3d2:{name:"aula03_duas_linhas.c",title:"Duas linhas com \\n",code:`#include <stdio.h>
+
+int main() {
+    // código principal aqui
+    printf("Meu nome e Luiz Fernando \\nTenho 35 anos\\n");
+    return 0;
+}
+`},
+a3c2:{name:"aula03_variaveis.c",title:"Código 2 · Variáveis int e float",code:`#include <stdio.h>
+
+int main() {
+    // declaração de variáveis
+    int idade = 30;      // armazena a idade
+    float altura = 1.75; // armazena a altura
+
+    // exibindo os valores das variáveis
+    printf("Idade: %d\\n", idade);
+    printf("Altura: %.2f metros\\n", altura);
+    return 0;
+}
+`},
+a3c3:{name:"aula03_completo.c",title:"Estrutura completa comentada",code:`#include <stdio.h> // Diretiva para biblioteca padrão
+
+int main() {
+    // Função principal
+    printf("Bem-vindo a Programacao em C!\\n"); // Exibe mensagem na tela
+    return 0; // Indica fim do programa
+}
+`},
+a4c1:{name:"aula04_soma.c",title:"Código 01 · Função auxiliar de soma",code:`#include <stdio.h>
+
+// função auxiliar para somar dois números
+int soma(int a, int b) {
+    return a + b;
+}
+
+int main() {
+    int resultado = soma(3, 4); // valores das variáveis a e b
+    printf("A soma e: %d\\n", resultado);
+    return 0;
+}
+`},
+a4c2:{name:"aula04_media.c",title:"Código 02 · Função auxiliar de média",code:`#include <stdio.h>
+
+float media(float a, float b) {
+    return (a + b) / 2;
+}
+
+int main() {
+    float resultado = media(7.5, 8.0);
+    printf("Media: %.2f\\n", resultado);
+    return 0;
+}
+`},
+a4c3:{name:"aula04_scanf.c",title:"Código 03 · printf e scanf",code:`#include <stdio.h>
+
+int main() {
+    printf("Digite um numero: ");
+    int num;
+    scanf("%d", &num);
+    printf("Voce digitou: %d\\n", num);
+    return 0;
+}
+`},
+a4c4:{name:"aula04_raiz.c",title:"Código 04 · Raiz quadrada | math.h |",code:`#include <stdio.h>
+#include <math.h>
+
+int main() {
+    double raiz = sqrt(16);  // calcula a raiz quadrada
+    printf("Raiz quadrada de 16: %.2f\\n", raiz);
+    return 0;
+}
+`},
+a4c5:{name:"aula04_potencia.c",title:"Código 05 · Potência | math.h |",code:`#include <stdio.h>
+#include <math.h>
+
+int main() {
+    float potencia = pow(2, 4);
+    printf("2 elevado a 4: %.2f\\n", potencia);
+    return 0;
+}
+`},
+a4c6:{name:"aula04_atoi.c",title:"Código 06 · atoi | texto para int |",code:`#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    char str[] = "123";
+    int num = atoi(str);  // converte string para inteiro
+    printf("Numero convertido: %d\\n", num);
+    return 0;
+}
+`},
+a4c7:{name:"aula04_atof.c",title:"Código 07 · atof | texto para float |",code:`#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    char str[] = "10.50";
+    float num = atof(str);
+    printf("Numero convertido: %.2f\\n", num);
+    return 0;
+}
+`},
+a4c8:{name:"aula04_media3.c",title:"Código 08 · Média de 3 números",code:`#include <stdio.h>
+
+float media3(float a, float b, float c) {
+    return (a + b + c) / 3;
+}
+
+int main() {
+    float resultado = media3(7.0, 8.5, 9.0);
+    printf("Media de 3 numeros: %.2f\\n", resultado);
+    return 0;
+}
+`}
+};
+
+const CHAL={
+d3:{name:"desafio_aula03.c",title:"Desafio · Apresentação em duas linhas",desc:"Troque os ... para mostrar seu nome numa linha e sua idade na linha de baixo",code:`#include <stdio.h>
+
+int main() {
+    // complete o código abaixo
+    printf("Meu nome e ...\\n...");
+    return 0;
+}
+`,check:o=>{const l=o.split("\n").filter(x=>x.trim());return l.length>=2&&/nome/i.test(l[0])},hint:"O \\n pula linha. Ex.: printf(\"Meu nome e Ana\\nTenho 16 anos\\n\");"},
+d4:{name:"desafio01_aula04.c",title:"Desafio 01 · Finalizando o código em C",desc:"Substitua cada ... para chegar exatamente no resultado esperado:",expect:`-------------------------
+Raiz quadrada de 25: 5.00
+
+2 elevado a 3: 8.00
+-------------------------`,code:`#include <stdio.h>
+#include ...
+
+int main() {
+    ... raiz = sqrt(...);
+    float ... = pow(2, 3);
+    printf("...\\n");
+    printf("Raiz quadrada de 25: %.2f\\n", raiz);
+    ...
+    printf("... elevado a ...: %.2f\\n", ...);
+    ...
+    return 0;
+}
+`,check:o=>o.trim()==="-------------------------\nRaiz quadrada de 25: 5.00\n\n2 elevado a 3: 8.00\n-------------------------",hint:"sqrt e pow são da biblioteca math.h. A linha de traços tem 25 caracteres"},
+t1:{name:"trabalho01_sistema_escolar.c",title:"Trabalho 01 · Sistema Escolar",desc:"Complete os ... e rode digitando as notas 7 e 9. A média final deve sair 8.00",code:`#include ... // dica: não é a "math.h"
+
+// função auxiliar, isso vocês sabem
+... calcular_media(float numero1, ... ...) {
+    return (... + numero2) / 2;
+}
+
+... ...() {
+    ... nota1;
+    float ...;
+    ... media_final;
+
+    ...("---...---\\n\\n");
+    ...("Digite a primeira nota: ");
+    ...("%f", &nota1);
+    printf("Digite a segunda nota: ");
+    scanf("%f", &...);
+
+    media_final = calcular_media(nota1, nota2);
+    ...("\\n===A media final e: %.2f===\\n", ...);
+    ... 0;
+}
+`,check:o=>/===A media final e: 8\.00===/.test(o)&&/Sistema Escolar/i.test(o),hint:"Use #include <stdio.h>, float para as notas e printf/scanf"},
+t3:{name:"trabalho03_primeiro_programa.c",title:"Trabalho 3 · Primeiro programa em C",desc:"Coloque uma mensagem com o seu nome e complete os ... A soma de dois números digitados deve aparecer no final",code:`#include <stdio.h> // Incluindo biblioteca para entrada e saída.
+
+int soma(int a, int b); // Declaração da função auxiliar.
+
+int main() {
+    int num1, num2;
+    // Mensagem inicial personalizada
+    ...("Bem-vindo ao meu primeiro programa em C! seu nome \\n");
+    // Solicitação de entrada dos números
+    ...("Digite dois numeros: ...");
+    ...("%d %d", &num1, &num2); // Entrada dos números pelo usuário.
+    // Exibe a soma dos números
+    ...("Soma dos numeros: %d ...", soma(num1, num2)); // Chamada da função.
+    return 0;
+}
+
+// Implementação da função auxiliar para calcular a soma
+int soma(int a, int b) {
+    return a + b;
+}
+`,check:o=>/Bem-vindo/.test(o)&&!/seu nome/.test(o)&&/Soma dos numeros: -?\d+/.test(o),hint:"As funções que faltam são printf e scanf. Troque \"seu nome\" pelo seu nome"}
+};
+
+const QUIZ={
+a1:[
+ {q:"Qual é a definição básica de um algoritmo?",o:["Uma sequência infinita de códigos aleatórios","Um programa escrito só em linguagem C","Uma sequência finita de ações executáveis que resolve um problema","Um hardware que processa números decimais"],a:2,e:"Algoritmo é uma sequência finita de passos para resolver um problema, como uma receita"},
+ {q:"O que diferencia um algoritmo bom de um ruim?",o:["O uso de nomes complicados","A quantidade de recursos como tempo, espaço e esforço","Ser escrito em inglês","Ter muitas linhas"],a:1,e:"O melhor algoritmo resolve o problema gastando menos tempo e memória"},
+ {q:"De onde vem a palavra algoritmo?",o:["Do sobrenome de um matemático persa do século IX","De receitas russas antigas","De uma palavra criada em 1936","Do nome de uma máquina de Alan Turing"],a:0,e:"Vem de Al-Khwarizmi, que também deu origem a algarismo e álgebra"},
+ {q:"Qual a relação entre algoritmo e programa?",o:["Não têm relação","O programa é o algoritmo traduzido para uma linguagem que o computador entende","O algoritmo só serve para cálculos","O programa vem antes do algoritmo"],a:1,e:"O algoritmo é a ideia; o programa é essa ideia escrita em C, por exemplo"},
+ {q:"O que significa um algoritmo ser finito?",o:["Ter no máximo dez linhas","Chegar a um fim e resolver o problema","Nunca poder ser alterado","Ser escrito com letras pequenas"],a:1,e:"Ele precisa terminar. Sem isso, o programa nunca entrega o resultado"}
+],
+a2:[
+ {q:"O computador entende diretamente qual linguagem?",o:["Português","Python","Binário | 0 e 1 |","C"],a:2,e:"Por isso precisamos de compiladores e interpretadores para traduzir"},
+ {q:"O que faz um compilador?",o:["Executa o código linha por linha","Traduz todo o código para linguagem de máquina antes de executar","Formata o texto","Liga o computador"],a:1,e:"C é compilada: o Code::Blocks chama o compilador gcc antes de rodar"},
+ {q:"A linguagem C é:",o:["Interpretada e de marcação","Compilada e estrutural","Orientada a objetos","De marcação, como o HTML"],a:1,e:"C organiza o programa em blocos: sequência, decisão e repetição"},
+ {q:"HTML é uma linguagem de:",o:["Programação","Marcação","Máquina","Baixo nível"],a:1,e:"HTML organiza o conteúdo de páginas, mas não programa funções"}
+],
+a3:[
+ {q:"Para que serve #include <stdio.h>?",o:["Para criar variáveis","Para incluir a biblioteca de entrada e saída, que tem o printf","Para fechar o programa","Para comentar o código"],a:1,e:"Sem ela o compilador não conhece o printf"},
+ {q:"Qual a função do ponto e vírgula | ; |?",o:["Pular linha","Finalizar uma instrução","Começar um comentário","Abrir a função"],a:1,e:"Esquecer o ; é o erro mais comum: expected ';' before..."},
+ {q:"O que faz o \\n dentro do printf?",o:["Apaga a tela","Pula para a próxima linha","Mostra a letra n","Encerra o programa"],a:1,e:"\\n é a quebra de linha"},
+ {q:"Qual tipo guarda números com casas decimais?",o:["int","char","float","main"],a:2,e:"int guarda inteiros, float guarda números como 1.75"},
+ {q:"Qual tecla compila e executa no Code::Blocks?",o:["F1","F5","F9","Ctrl + A"],a:2,e:"F9 é o Build and run: a engrenagem com a seta verde"}
+],
+a4:[
+ {q:"Qual é o papel da função main?",o:["É opcional","É o ponto de entrada, onde a execução começa","Serve só para cálculos","Guarda bibliotecas"],a:1,e:"Todo programa em C tem exatamente uma main"},
+ {q:"Qual biblioteca tem sqrt e pow?",o:["stdio.h","stdlib.h","math.h","locale.h"],a:2,e:"math.h tem as funções matemáticas"},
+ {q:"O que faz atoi?",o:["Converte texto para inteiro","Converte inteiro para texto","Calcula raiz","Lê do teclado"],a:0,e:"atoi está na stdlib.h. Para número com vírgula use atof"},
+ {q:"No scanf(\"%d\", &num), para que serve o &?",o:["É decoração","Indica o endereço da variável, onde o valor será guardado","Multiplica","Comenta"],a:1,e:"Sem o & o programa trava ao ler o valor"},
+ {q:"Qual nome de função segue as boas práticas?",o:["cm()","x1()","calcularMedia()","aaa()"],a:2,e:"Nomes claros facilitam a leitura do código"}
+]
+};
+
+const LESSONS=[
+{id:"inicio",nav:"Comece aqui",html:()=>`
+<h3>Laboratório de C</h3>
+<p>Esta página imita o <b>Code::Blocks</b>, a IDE que usamos no laboratório. Aqui você escreve código em C, compila e executa de verdade, até pelo celular</p>
+<div class="card"><b>Como usar em 3 passos</b>
+<ol><li>Digite o código no editor ou abra um exemplo em <b>File &gt; Open</b></li><li>Toque na <b>engrenagem com a seta verde</b> | Build and run | ou aperte <kbd>F9</kbd></li><li>Veja o resultado na janela preta do console e os avisos em <b>Logs &amp; others</b></li></ol>
+<div class="row"><button class="btn" data-act="tour">Fazer o guia da tela</button></div></div>
+<div class="drive"><b>Atenção no colégio:</b> os computadores do laboratório apagam tudo ao desligar. Salve sempre o seu código no <b>Google Drive</b> da turma. Aqui no simulador, o botão de salvar guarda o código neste navegador, e em File &gt; Copiar código você copia tudo para colar no Drive</div>
+`},
+{id:"tela",nav:"Conheça a tela",html:()=>`
+<h3>Conheça o Code::Blocks</h3>
+<p>A tela tem quatro áreas principais. Toque em <b>Fazer o guia da tela</b> para ver cada uma destacada</p>
+<div class="row"><button class="btn" data-act="tour">Fazer o guia da tela</button></div>
+<h4>Os ícones que mais usamos</h4>
+${[["i-new","Novo arquivo | folha com + |","Abre o menu New. Na aula usamos <b>Empty file</b> para começar um arquivo vazio"],["i-open","Abrir","Abre um arquivo salvo, por exemplo na área de trabalho ou no Drive"],["i-save","Salvar | Ctrl+S |","Salva só o arquivo aberto. Na primeira vez, dê um nome terminado em <code>.c</code>"],["i-saveall","Salvar todos | Ctrl+Shift+S |","Salva todos os arquivos abertos de uma vez"],["i-gear","Build | Ctrl+F9 |","Só compila: o gcc verifica o código e cria o programa | .exe |, sem executar"],["i-run","Run | Ctrl+F10 |","Só executa o último programa compilado"],["i-buildrun","Build and run | F9 |","Compila e executa de uma vez. É o botão que mais vamos usar"]].map(([i,t,d])=>`<div class="icorow"><span class="ib"><svg><use href="#${i}"/></svg></span><div><b>${t}</b><br>${d}</div></div>`).join("")}
+<h4>Workspace | Management |</h4>
+<p>Fica à esquerda. O <b>Workspace</b> é a "mesa de trabalho" do Code::Blocks: mostra os projetos abertos e os arquivos de cada um. Quando criamos um arquivo com <b>Empty file</b>, como na aula, ele não pertence a nenhum projeto, então o Workspace fica vazio e o arquivo aparece só na aba <b>Files</b>. A aba <b>Symbols</b> lista as funções e variáveis do código</p>
+<h4>Logs &amp; others</h4>
+<p>Fica embaixo. É onde o Code::Blocks conversa com você:</p>
+<ul><li><b>Build log</b>: o "diário" da compilação. Mostra os comandos do gcc e termina com quantos erros e avisos apareceram</li><li><b>Build messages</b>: a lista organizada dos erros | em vermelho | e avisos | em azul |, com o arquivo e a linha. Toque num erro para ir até a linha. Aqui no simulador cada mensagem vem com a <b>tradução</b></li></ul>
+<p><b>Erro</b> | error | impede o programa de ser criado. <b>Aviso</b> | warning | deixa rodar, mas indica algo estranho que pode dar resultado errado</p>
+<h4>Atalhos</h4>
+<div class="kv">${[["F9","Build and run | compilar e executar |"],["Ctrl+F9","Build | só compilar |"],["Ctrl+F10","Run | só executar |"],["Ctrl+A","Selecionar tudo"],["Ctrl+C / Ctrl+V","Copiar / colar"],["Ctrl+Z / Ctrl+Y","Desfazer / refazer"],["Ctrl+S","Salvar arquivo"],["Ctrl+Shift+S","Salvar todos"],["Ctrl+F","Procurar no código"],["Ctrl+Shift+C","Comentar as linhas selecionadas"],["Shift+F2","Mostrar ou esconder o Management"],["F2","Mostrar ou esconder os Logs"]].map(([k,d])=>`<kbd>${k}</kbd><span>${d}</span>`).join("")}</div>`},
+{id:"erros",nav:"Erros traduzidos",html:()=>`
+<h3>Erros mais comuns, traduzidos</h3>
+<p>O Code::Blocks mostra tudo em inglês. Estes são os erros que mais aparecem nas primeiras aulas e o que cada um quer dizer:</p>
+<table class="errt">${[
+["expected ';' before 'return'","Faltou o ponto e vírgula no fim da linha anterior"],
+["implicit declaration of function 'printf'","Faltou o #include &lt;stdio.h&gt; no início do código"],
+["'idade' undeclared (first use in this function)","A variável idade não foi declarada | ou foi escrita diferente |"],
+["expected declaration or statement at end of input","Faltou fechar uma chave } no fim do código"],
+["missing terminating \" character","Faltou fechar as aspas do texto"],
+["undefined reference to `WinMain'","Não existe a função main, ou ela foi escrita errada | Main, mian |"],
+["error: ld returned 1 exit status","O linker não conseguiu montar o programa. Corrija o erro de cima"],
+["unknown type name 'Int'","Tipo escrito errado. C diferencia maiúsculas: o certo é int"],
+["stdoi.h: No such file or directory","Nome da biblioteca escrito errado | o certo é stdio.h |"],
+["stray '\\342' in program","Caractere estranho, quase sempre aspas curvas copiadas do Word ou PDF"],
+["format '%d' expects argument of type 'int', but argument 2 has type 'double'","O formato não combina: use %f para float e double"],
+["format '%d' expects argument of type 'int *', but argument 2 has type 'int'","Faltou o &amp; no scanf"],
+["unused variable 'x'","Aviso: você criou a variável x e não usou"],
+["'x' is used uninitialized","Aviso: a variável foi usada sem receber valor; vai aparecer lixo"],
+["Process returned -1073741819 (0xC0000005)","O programa travou ao acessar a memória, normalmente scanf sem &amp;"],
+["Olß! ProgramaþÒo | acentos estranhos no console |","Não é erro de compilação: o console do Windows não entendeu os acentos. Coloque #include &lt;locale.h&gt; e, dentro da main, setlocale(LC_ALL, \"\");"],
+["Process returned 0 (0x0)","Deu tudo certo: o programa terminou normalmente"]
+].map(([a,b])=>`<tr><td>${esc(a)}</td><td>${b}</td></tr>`).join("")}</table>
+<p style="margin-top:12px">Dica: o número da linha no erro às vezes aponta para a linha <b>de baixo</b>. Se não achar o problema, olhe a linha anterior</p>`},
+{id:"aula1",aula:true,nav:"Aula 01",title:"Introdução aos Algoritmos",html:()=>lessonHtml("Aula 01 · Introdução aos Algoritmos",`
+<p>Um <b>algoritmo</b> é uma sequência <b>finita</b> de ações que resolve um problema, como uma receita de bolo ou um manual de instruções. O computador segue essas instruções sem adivinhar nada</p>
+<div class="card"><b>As 3 regras de ouro</b><ul><li><b>Finito</b>: precisa ter um fim</li><li><b>Bem definido</b>: cada passo tem um só significado, sem ambiguidade</li><li><b>Efetivo</b>: realmente resolve o que foi proposto</li></ul></div>
+<p><b>Algoritmo x programa:</b> o algoritmo é a ideia, o plano | pode ser escrito no papel |. O programa é esse algoritmo traduzido para uma linguagem que o computador entende, como o C</p>
+<p><b>Eficiência:</b> pense no algoritmo para se vestir. Colocar as meias e os sapatos antes da calça funciona, mas dá muito mais trabalho. Na programação também existem caminhos melhores e piores para o mesmo resultado</p>
+<p>A palavra vem do matemático persa <b>Al-Khwarizmi</b>, do século IX, que também deu origem a "algarismo" e "álgebra"</p>`,"a1")},
+{id:"aula2",aula:true,nav:"Aula 02",title:"Lógica e Linguagens de Programação",html:()=>lessonHtml("Aula 02 · Lógica e Linguagens de Programação",`
+<p>A <b>lógica de programação</b> é a "gramática" da computação: organiza o pensamento em passos claros que o computador consegue executar</p>
+<p>O computador só entende <b>binário</b> | 0 e 1 |. As linguagens de programação são a ponte entre nós e a máquina:</p>
+<ul><li><b>Compilador</b>: traduz o código todo antes de executar. Exemplo: C e C++</li><li><b>Interpretador</b>: lê e executa linha por linha. Exemplo: Python e JavaScript</li></ul>
+<p><b>Baixo nível</b> fica perto da máquina | Assembly |. <b>Alto nível</b> fica perto de como pensamos | Python, JavaScript |</p>
+<p>O C é uma linguagem <b>estrutural</b>: organiza o programa em blocos de sequência, decisão e repetição. Linguagens orientadas a objetos | Java, C++ | organizam o código em objetos com dados e ações</p>
+<div class="card">No Code::Blocks, quando você aperta <kbd>F9</kbd>, ele chama o compilador <b>gcc</b>. Você vê isso acontecendo na aba <b>Build log</b>: primeiro o gcc compila | <code>-c</code> |, depois monta o .exe, e só então o programa roda</div>`,"a2")},
+{id:"aula3",aula:true,nav:"Aula 03",title:"Linguagem de Programação C",html:()=>lessonHtml("Aula 03 · Linguagem de Programação C",`
+<p>O C foi criado por volta de 1972 para escrever o sistema UNIX e serviu de base para C++, Java e muitas outras</p>
+<h4>Primeiro passo no Code::Blocks</h4>
+<ol><li>Toque na <b>folha com +</b> e escolha <b>Empty file</b></li><li>Salve | disquete | com um nome terminado em <b>.c</b>, por exemplo <code>aula03.c</code></li><li>Digite o código</li><li>Toque na <b>engrenagem com a seta verde</b> ou aperte <kbd>F9</kbd></li></ol>
+<h4>Estrutura básica</h4>
+<pre>#include &lt;stdio.h&gt;   ← biblioteca de entrada e saída
+
+int main() {          ← função principal: o programa começa aqui
+    // comentário     ← o compilador ignora
+    printf("Ola!\\n"); ← mostra na tela; \\n pula linha
+    return 0;         ← encerra a main e avisa que deu tudo certo
+}                     ← fecha a função</pre>
+<ul><li>Comentários: <code>//</code> para uma linha e <code>/* ... */</code> para várias</li><li>Toda instrução termina com <code>;</code></li><li>As chaves <code>{ }</code> marcam o começo e o fim da função</li></ul>
+${exList(["a3c1","a3c1b","a3d2","a3c3"])}
+<h4>Variáveis</h4>
+<p>Variáveis reservam espaço na memória e precisam ser declaradas antes de usar. <code>int</code> guarda inteiros | idade | e <code>float</code> guarda números com casas decimais | altura |. No printf, use <code>%d</code> para int e <code>%.2f</code> para float com 2 casas</p>
+${exList(["a3c2"])}
+${chalCard("d3")}`,"a3")},
+{id:"aula4",aula:true,nav:"Aula 04",title:"Funções Principais",html:()=>lessonHtml("Aula 04 · Funções Principais",`
+<p>Uma <b>função</b> é um bloco de código que faz uma tarefa e pode ser usado várias vezes. A <b>main</b> é a função principal: é onde a execução começa, e só existe uma</p>
+<h4>Bibliotecas</h4>
+<ul><li><code>&lt;stdio.h&gt;</code>: entrada e saída, como printf e scanf</li><li><code>&lt;math.h&gt;</code>: matemática, como sqrt | raiz | e pow | potência |</li><li><code>&lt;stdlib.h&gt;</code>: conversões, como atoi | texto para int | e atof | texto para float |</li></ul>
+<h4>Funções auxiliares</h4>
+<p>São criadas fora da main para deixar o código organizado. Elas recebem valores, fazem a conta e devolvem o resultado com <code>return</code></p>
+${exList(["a4c1","a4c2","a4c8"])}
+<h4>Ler do teclado com scanf</h4>
+<p>O <code>&amp;</code> antes da variável diz onde guardar o valor digitado. Esquecer o &amp; faz o programa travar</p>
+${exList(["a4c3"])}
+<h4>math.h e stdlib.h</h4>
+${exList(["a4c4","a4c5","a4c6","a4c7"])}
+<h4>Strings</h4>
+<p>Em C, texto é um vetor de caracteres terminado pelo caractere nulo <code>\\0</code>, por exemplo <code>char nome[20] = "Ana";</code> e no printf usamos <code>%s</code></p>
+<h4>Boas práticas</h4>
+<ul><li>Cabeçalho com os #include, depois as funções auxiliares e a main</li><li>Nomes claros: <code>calcularMedia()</code> em vez de <code>cm()</code></li><li>Código alinhado | indentado | para facilitar a leitura</li></ul>
+${chalCard("d4")}${chalCard("t1")}${chalCard("t3")}`,"a4")}
+];
+
+LESSONS.push({id:"admin",admin:true,nav:"Admin",html:()=>adminHtml()});
+const EXA={a3:"aula3",a4:"aula4"};const exAula=id=>EXA[id.slice(0,2)];
+const CHA={d3:"aula3",d4:"aula4",t1:"aula4",t3:"aula4"};
+let REL={},isAdmin=false,asStudent=false,dbRef=null,relState="loading",relAt=0,saving=false;
+const canSee=id=>{const L=LESSONS.find(l=>l.id===id);if(!L)return false;if(L.admin)return isAdmin;if(!L.aula)return true;return (isAdmin&&!asStudent)||!!REL[id]};
+function adminHtml(){
+ const aulas=LESSONS.filter(l=>l.aula);
+ const on=aulas.filter(l=>REL[l.id]).length;
+ return `<h3>Área do professor</h3>
+<p>Só a sua conta vê esta aba. Daqui você escolhe quais aulas os alunos podem abrir</p>
+<div class="card"><b>Aulas liberadas para os alunos</b> <span class="tag">${on} de ${aulas.length}</span>
+${relState==="off"?`<p class="drive" style="margin:8px 0">Não consegui conectar ao banco de dados agora. As mudanças não serão salvas. Recarregue a página</p>`:""}
+<div style="margin-top:8px">${aulas.map(l=>`<label class="sw"><input type="checkbox" data-rel="${l.id}" ${REL[l.id]?"checked":""} ${relState!=="ok"||saving?"disabled":""}><span><b>${esc(l.nav)}</b> · ${esc(l.title||"")}<small>${REL[l.id]?"Liberada: os alunos veem o conteúdo, os códigos e os desafios":"Bloqueada: os alunos veem só \"em breve\""}</small></span></label>`).join("")}</div>
+<div class="row"><button class="btn sec" data-relall="1" ${relState!=="ok"?"disabled":""}>Liberar todas</button><button class="btn sec" data-relall="0" ${relState!=="ok"?"disabled":""}>Bloquear todas</button></div>
+<p style="font-size:13px;color:#555;margin-bottom:0">${relAt?"Última alteração: "+new Date(relAt).toLocaleString("pt-BR"):"Nenhuma aula liberada ainda"} A mudança vale na hora para quem estiver com a página aberta</p></div>
+<div class="card"><b>Ver como aluno</b><p>Mostra a página como os alunos veem agora, só com as aulas liberadas</p><label class="sw"><input type="checkbox" id="asStudent" ${asStudent?"checked":""}><span>Visão do aluno</span></label></div>
+<h4>Como o projeto funciona</h4>
+<ul>
+<li><b>Simulador do Code::Blocks</b>: a tela imita o Code::Blocks 25.03, com os mesmos ícones, o Workspace, o Logs &amp; others e a janela do console</li>
+<li><b>Compilador próprio</b>: o código C é conferido e executado no navegador do aluno, sem instalar nada. Ele cobre o conteúdo até a Aula 04 | e também if, for, while e switch |. Não é o gcc completo</li>
+<li><b>Erros traduzidos</b>: os erros aparecem em inglês como no Code::Blocks, e cada um vem com a explicação em português no Build messages</li>
+<li><b>Aulas</b>: cada aula tem resumo, os códigos dos seus slides, uma atividade de múltipla escolha e desafios que se conferem sozinhos</li>
+<li><b>Liberação</b>: as abas Comece aqui, Conheça a tela e Erros traduzidos ficam sempre abertas. As aulas só aparecem depois que você libera aqui</li>
+<li><b>O que fica salvo</b>: o código e o progresso de cada aluno ficam no navegador do aparelho dele. A liberação das aulas fica salva no servidor e vale para todos</li>
+<li><b>Quem abre</b>: para ver as aulas liberadas, o aluno precisa entrar na página com uma conta. Sem conta, ele vê o simulador e as abas gerais</li>
+</ul>`;
+}
+function exList(ids){return `<div class="card"><b>Códigos da aula</b>${ids.map(id=>`<div class="row" style="align-items:center;justify-content:space-between"><span>${esc(EX[id].title)}</span><button class="btn sec" data-ex="${id}">Abrir no editor</button></div>`).join("")}</div>`}
+function chalCard(id){const c=CHAL[id];const done=S.prog.ch[id];return `<div class="card"><span class="tag ${done?"done":""}">${done?"Concluído":"Desafio"}</span><b>${esc(c.title)}</b><p>${esc(c.desc)}</p>${c.expect?`<pre>${esc(c.expect)}</pre>`:""}<div class="row"><button class="btn" data-ch="${id}">Abrir desafio</button></div></div>`}
+function lessonHtml(title,body,qid){return `<h3>${title}</h3>${body}<h4>Atividade</h4><div class="quiz" data-quiz="${qid}">${QUIZ[qid].map((q,i)=>`<div class="q"><p>${i+1}) ${esc(q.q)}</p>${q.o.map((o,j)=>`<label><input type="radio" name="${qid}_${i}" value="${j}">${esc(o)}</label>`).join("")}<div class="fb" id="fb_${qid}_${i}"></div></div>`).join("")}</div>`}
+
+/* ---------- Estado ---------- */
+const KEY="labc_v1";
+let S;
+function defState(){return{files:[{name:"main.c",text:EX.a3c1.code,saved:EX.a3c1.code,orig:EX.a3c1.code,named:true,bps:[]}],open:["main.c"],active:"main.c",untitled:1,prog:{ch:{},quiz:{}},seen:false,mt:"projects",lt:"blog"}}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.files&&o.files.length)return Object.assign(defState(),o)}}catch(e){}return defState()}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S=load();
+const F=()=>S.files.find(f=>f.name===S.active)||S.files[0];
+
+/* ---------- Barra de ferramentas ---------- */
+const TOOLS=[
+ "grip",["new","i-new","New file","Novo arquivo: abre o menu New | use Empty file |"],["open","i-open","Open","Abrir arquivo | Ctrl+O |"],["save","i-save","Save","Salvar o arquivo atual | Ctrl+S |"],["saveall","i-saveall","Save all files","Salvar todos os arquivos | Ctrl+Shift+S |"],"sep",
+ ["undo","i-undo","Undo","Desfazer | Ctrl+Z |"],["redo","i-redo","Redo","Refazer | Ctrl+Y |"],"sep",["cut","i-cut","Cut","Recortar | Ctrl+X |"],["copy","i-copy","Copy","Copiar | Ctrl+C |"],["paste","i-paste","Paste","Colar | Ctrl+V |"],"sep",["find","i-find","Find","Procurar | Ctrl+F |"],
+ "grip",["build","i-gear","Build","Compilar | Ctrl+F9 |"],["run","i-run","Run","Executar | Ctrl+F10 |"],["buildrun","i-buildrun","Build and run","Compilar e executar | F9 |","F9"],
+ "grip",["panel","i-panel","Management","Mostrar ou esconder o Workspace | Shift+F2 |"],["logs","i-logs","Logs","Mostrar ou esconder os Logs | F2 |"]
+];
+$("toolbar").innerHTML=TOOLS.map(t=>t==="sep"?'<span class="sep"></span>':t==="grip"?'<span class="grip"></span>':`<button type="button" class="tool${t[0]==="buildrun"?" star":""}" id="t_${t[0]}" data-cmd="${t[0]}" data-tt="${esc(t[2])}" data-td="${esc(t[3])}" aria-label="${esc(t[2]+": "+t[3])}"><svg><use href="#${t[1]}"/></svg>${t[4]?`<span class="kbd">${t[4]}</span>`:""}</button>`).join("");
+const tip=$("tip");let tipT;
+$("toolbar").addEventListener("pointerover",e=>{const b=e.target.closest(".tool");if(!b||e.pointerType!=="mouse"||matchMedia("(pointer:coarse)").matches)return;clearTimeout(tipT);tipT=setTimeout(()=>{const r=b.getBoundingClientRect();tip.innerHTML=`<b>${b.dataset.tt}</b>${b.dataset.td}`;tip.style.display="block";tip.style.left=Math.min(r.left,innerWidth-270)+"px";tip.style.top=(r.bottom+4)+"px"},350)});
+$("toolbar").addEventListener("pointerout",()=>{clearTimeout(tipT);tip.style.display="none"});
+$("toolbar").addEventListener("click",e=>{const b=e.target.closest(".tool");if(b){tip.style.display="none";cmd(b.dataset.cmd,b)}});
+
+/* ---------- Editor ---------- */
+const src=$("src"),hl=$("hl"),gut=$("gutter"),cw=$("codewrap"),lnbgs=$("lnbgs");
+const KW=/^(return|if|else|while|for|do|break|continue|switch|case|default|sizeof|struct|typedef)$/,TY=/^(int|float|double|char|void|unsigned|signed|long|short|const)$/;
+function highlight(code){
+ let out="",i=0;const n=code.length;
+ const re=/(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|(^[ \t]*#[^\n]*)|("(?:\\.|[^"\\\n])*"?)|('(?:\\.|[^'\\\n])*'?)|(\b\d+(?:\.\d+)?[fFlLuU]*\b|\b\.\d+\b)|([A-Za-z_]\w*)|([{}()\[\];,+\-*\/%=<>!&|^~?:.])/gm;
+ let m,last=0;
+ while((m=re.exec(code))){
+  out+=esc(code.slice(last,m.index));last=re.lastIndex;
+  const t=m[0];let c="";
+  if(m[1])c="com";else if(m[2]){out+=hlPP(t);continue}else if(m[3])c="str";else if(m[4])c="chr";else if(m[5])c="num";else if(m[6])c=TY.test(t)?"ty":KW.test(t)?"kw":"";else if(m[7])c="op";
+  out+=c?`<span class="hl-${c}">${esc(t)}</span>`:esc(t);
+ }
+ return out+esc(code.slice(last))+"\n";
+}
+function hlPP(t){const m=/^([ \t]*#\s*\w+)(.*)$/.exec(t);if(!m)return `<span class="hl-pp">${esc(t)}</span>`;return `<span class="hl-pp">${esc(m[1])}</span><span class="hl-pp">${esc(m[2])}</span>`}
+
+let errLines=new Set(),curLine=0;
+function lines(t){return t.split("\n")}
+function renderEditor(){
+ const f=F(),t=src.value;
+ hl.innerHTML=highlight(t);
+ const L=lines(t),sv=lines(f.saved),og=lines(f.orig);
+ let g="";
+ for(let i=0;i<L.length;i++){
+  const n=i+1;let chg="";
+  if(L[i]!==sv[i])chg='<span class="chg y"></span>';else if(L[i]!==og[i])chg='<span class="chg g"></span>';
+  g+=`<div class="ln${curLine===n?" cur":""}${errLines.has(n)?" errl":""}" data-n="${n}">${n}${chg}</div>`;
+ }
+ gut.innerHTML=g;
+ gut.style.width=Math.max(48,String(L.length).length*9+34)+"px";
+ lnbgs.innerHTML=(curLine?`<div class="lnbg cur" style="top:${(curLine-1)*20}px"></div>`:"")+[...errLines].map(n=>`<div class="lnbg err" style="top:${(n-1)*20}px"></div>`).join("");
+ sizeTA();
+ updTitle();
+}
+function sizeTA(){src.style.height="0";src.style.height=Math.max(src.scrollHeight,cw.clientHeight)+"px";src.style.width="0";src.style.width=Math.max(src.scrollWidth,cw.clientWidth)+"px"}
+cw.addEventListener("scroll",()=>{gut.scrollTop=cw.scrollTop});
+gut.addEventListener("wheel",e=>{cw.scrollTop+=e.deltaY},{passive:true});
+
+function toggleBp(n){const f=F();const i=f.bps.indexOf(n);if(i>=0)f.bps.splice(i,1);else f.bps.push(n);persist();renderEditor();cblog(`${i>=0?"Removed":"Set"} breakpoint at line ${n}`)}
+let rT;
+src.addEventListener("input",()=>{const f=F();f.text=src.value;built=null;if(errLines.size){errLines.clear()}renderEditor();clearTimeout(rT);rT=setTimeout(()=>{persist();if(S.mt==="symbols")renderMgmt()},500)});
+function caretPos(){const v=src.value,p=src.selectionStart;const before=v.slice(0,p);const ln=before.split("\n").length;const col=p-before.lastIndexOf("\n");$("stpos").textContent=`Line ${ln}, Col ${col}, Pos ${p}`;return ln}
+["keyup","click","select"].forEach(ev=>src.addEventListener(ev,caretPos));
+function insertText(s){src.focus();if(!document.execCommand("insertText",false,s)){const a=src.selectionStart,b=src.selectionEnd;src.setRangeText(s,a,b,"end");src.dispatchEvent(new Event("input"))}}
+src.addEventListener("keydown",e=>{
+ if(e.key==="Tab"&&!e.ctrlKey){e.preventDefault();insertText("    ");return}
+ if(e.key==="Enter"&&!e.ctrlKey&&!e.altKey){
+  const v=src.value,p=src.selectionStart,ls=v.lastIndexOf("\n",p-1)+1,cur=v.slice(ls,p);
+  let ind=(/^[ \t]*/.exec(cur)||[""])[0];if(/\{\s*$/.test(cur))ind+="    ";
+  e.preventDefault();insertText("\n"+ind);return}
+ if(e.key==="}"){const v=src.value,p=src.selectionStart,ls=v.lastIndexOf("\n",p-1)+1,cur=v.slice(ls,p);if(/^ {4,}$/.test(cur)){e.preventDefault();src.setSelectionRange(p-4,p);insertText("}");return}}
+});
+function loadEditor(){const f=F();setTimeout(()=>showChal(),0);src.value=f.text;curLine=0;errLines.clear();renderEditor();renderTabs();renderMgmt();caretPos();$("stpath").textContent=DIR+(f.named?f.name:f.name);}
+function updTitle(){const f=F();const mod=f.text!==f.saved||!f.named;$("wtitle").innerHTML=`${mod?"*":""}${esc(f.name)} <small>· Code::Blocks <span id="ver10" role="button" tabindex="0" title="Por que 10.19?" style="cursor:pointer">10.19</span> | simulador |</small>`;document.querySelectorAll(".ft").forEach(el=>{const ff=S.files.find(x=>x.name===el.dataset.f);if(ff)el.querySelector("span").textContent=(ff.text!==ff.saved||!ff.named?"*":"")+ff.name})}
+function renderTabs(){
+ $("ftabs").innerHTML=S.open.map(n=>{const f=S.files.find(x=>x.name===n);if(!f)return"";return `<div class="ft${n===S.active?" on":""}" data-f="${esc(n)}"><span>${(f.text!==f.saved||!f.named?"*":"")+esc(n)}</span><button type="button" aria-label="Fechar ${esc(n)}" data-close="${esc(n)}">×</button></div>`}).join("");
+}
+$("ftabs").addEventListener("click",e=>{const c=e.target.closest("[data-close]");if(c){closeFile(c.dataset.close);return}const t=e.target.closest(".ft");if(t)openFile(t.dataset.f)});
+function openFile(n){if(!S.open.includes(n))S.open.push(n);S.active=n;persist();built=null;loadEditor()}
+function closeFile(n){const f=S.files.find(x=>x.name===n);const doClose=()=>{S.open=S.open.filter(x=>x!==n);if(!f.named){S.files=S.files.filter(x=>x!==f)}if(!S.open.length){newFile(true);return}if(S.active===n)S.active=S.open[S.open.length-1];persist();loadEditor()};
+ if(f&&(f.text!==f.saved||(!f.named&&f.text.trim()))){dialog({title:"Save file",icon:"?",body:`<p>O arquivo <b>${esc(n)}</b> foi modificado.<br>Deseja salvar as alterações?</p>`,buttons:[["Yes",()=>{saveFile(f,doClose)},1],["No",doClose],["Cancel"]]})}else doClose()}
+
+/* ---------- Teclas para celular ---------- */
+
+/* ---------- Management ---------- */
+function renderMgmt(){
+ document.querySelectorAll("#mtabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.mt===S.mt));
+ const mb=$("mbody");
+ if(S.mt==="projects"){mb.innerHTML=`<ul class="tree"><li><svg><use href="#i-ws"/></svg>Workspace</li></ul><div class="mnote"><b>Workspace</b> é a área de trabalho do Code::Blocks. Ela mostra os <b>projetos</b> abertos e os arquivos de cada um. Como criamos arquivos soltos com <b>Empty file</b>, eles não ficam dentro de um projeto: veja a aba <b>Files</b></div>`}
+ else if(S.mt==="files"){mb.innerHTML=`<ul class="tree"><li><svg viewBox="0 0 16 16"><path d="M1 3h5l1 2h8v9H1z" fill="#f6d36b" stroke="#a7811c"/></svg>Desktop</li>${S.files.map(f=>`<li class="file${f.name===S.active?" on":""}" data-f="${esc(f.name)}"><svg><use href="#i-cfile"/></svg>${esc(f.name)}${f.named?"":" (não salvo)"}</li>`).join("")}</ul><div class="mnote">Toque num arquivo para abrir. No colégio, lembre de salvar no Drive</div>`}
+ else{let r;try{r=CLab.compile(F().text)}catch(e){r={}}const p=r.prog;mb.innerHTML=p?`<ul class="tree"><li><b>Global functions</b></li>${p.funcs.map(f=>`<li class="file sym" data-line="${f.line}">ƒ ${esc(f.name)}(${f.params.map(x=>esc(CLab.typeName(x.type))+" "+esc(x.name||"")).join(", ")}) : ${esc(CLab.typeName(f.ret))}</li>`).join("")||"<li class='sym'>(nenhuma)</li>"}<li><b>Includes</b></li>${p.includes.filter(i=>i.name).map(i=>`<li class="file sym" data-line="${i.line}">&lt;${esc(i.name)}&gt;</li>`).join("")}</ul><div class="mnote"><b>Symbols</b> lista as funções do arquivo. Toque para ir até a linha</div>`:`<div class="mnote">Corrija os erros do código para ver as funções aqui</div>`}
+}
+$("mtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.mt=b.dataset.mt;persist();renderMgmt()}});
+$("mbody").addEventListener("click",e=>{const l=e.target.closest("[data-f]");if(l){openFile(l.dataset.f);if(isMobile())toggleMgmt(false);return}const s=e.target.closest("[data-line]");if(s)gotoLine(+s.dataset.line)});
+function toggleMgmt(v){const m=$("mgmt");if(isMobile()){m.classList.toggle("show",v===undefined?!m.classList.contains("show"):v)}else{m.classList.toggle("hide",v===undefined?!m.classList.contains("hide"):!v)}}
+$("mgmtClose").onclick=()=>toggleMgmt(false);
+function gotoLine(n){const L=lines(src.value);let p=0;for(let i=0;i<n-1&&i<L.length;i++)p+=L[i].length+1;src.focus();src.setSelectionRange(p,p+(L[n-1]||"").length);cw.scrollTop=Math.max(0,(n-4)*20);caretPos()}
+
+/* ---------- Logs ---------- */
+let BLOG=[],BMSG=[],CBLOG=["Code::Blocks 10.19 | simulador para estudo |","Bem-vindos! Escrevam o código no editor e apertem F9 para compilar e executar"],DBGLOG=[],watches=[],stackNames=[];
+function renderLogs(){
+ document.querySelectorAll("#ltabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.lt===S.lt));
+ const lb=$("lbody");
+ if(S.lt==="blog")lb.innerHTML=BLOG.length?`<pre class="logtxt">${BLOG.map(l=>`<span class="${l.c||""}">${esc(l.t)}</span>`).join("\n")}</pre>`:`<div class="empty">O <b>Build log</b> mostra o passo a passo da compilação. Aperte <b>F9</b> ou toque na engrenagem com a seta verde</div>`;
+ else if(S.lt==="bmsg")lb.innerHTML=`<table class="bm"><thead><tr><th>File</th><th>Line</th><th>Message</th></tr></thead><tbody>${BMSG.map(r=>`<tr class="${r.c||""}${r.line?" click":""}" ${r.line?`data-line="${r.line}"`:""}><td class="f">${esc(r.f||"")}</td><td class="l">${r.line||""}</td><td>${esc(r.m)}</td></tr>${r.pt?`<tr class="pt"><td></td><td></td><td><b>Tradução:</b> ${esc(r.pt)}</td></tr>`:""}`).join("")}</tbody></table>${BMSG.length?"":`<div class="empty">Aqui aparecem os erros e avisos da compilação, com a tradução para o português</div>`}`;
+ else if(S.lt==="cb")lb.innerHTML=`<pre class="logtxt">${CBLOG.map(esc).join("\n")}</pre>`;
+ else if(S.lt==="search")lb.innerHTML=`<div class="empty">Use <kbd>Ctrl+F</kbd> ou a lupa para procurar no código</div>`;
+ else lb.innerHTML=`<div class="dbg"><div><h3>Watches</h3><table class="bm"><thead><tr><th>Name</th><th>Value</th><th>Type</th></tr></thead><tbody>${watches.length?watches.map(w=>`<tr><td>${esc(w.name)}</td><td>${esc(w.value)}</td><td>${esc(w.type)}</td></tr>`).join(""):`<tr><td colspan="3" style="color:#777;font-family:system-ui">${dbg?"Sem variáveis nesta função ainda":"Marque um breakpoint | toque no número da linha | e aperte F8"}</td></tr>`}</tbody></table>${stackNames.length?`<h3>Call stack</h3><table class="bm"><tbody>${stackNames.slice().reverse().map((s,i)=>`<tr><td>#${i}</td><td>${esc(s)}()</td></tr>`).join("")}</tbody></table>`:""}</div><div><h3>Debugger log</h3><pre class="logtxt">${DBGLOG.map(l=>`<span class="${l.c||""}">${esc(l.t)}</span>`).join("\n")}</pre></div></div>`;
+ lb.scrollTop=S.lt==="blog"||S.lt==="cb"?lb.scrollHeight:0;
+}
+$("ltabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.lt=b.dataset.lt;persist();showLogs(true);renderLogs()}});
+$("lbody").addEventListener("click",e=>{const r=e.target.closest("tr[data-line]");if(r)gotoLine(+r.dataset.line)});
+function showLogs(v){$("logs").classList.toggle("min",v===undefined?!$("logs").classList.contains("min"):!v);$("logsMin").textContent=$("logs").classList.contains("min")?"▴":"▾";setTimeout(sizeTA,0)}
+$("logsMin").onclick=()=>showLogs();
+function cblog(t){CBLOG.push(t);if(S.lt==="cb")renderLogs()}
+
+/* ---------- Dialogos ---------- */
+function dialog({title,body,buttons,icon,onOpen}){
+ const bk=document.createElement("div");bk.className="dlg-back";
+ bk.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="dh"><span>${esc(title)}</span><button type="button" aria-label="Fechar">✕</button></div><div class="db" style="${icon?"display:flex;gap:12px":""}">${icon?`<span class="qmark">${icon}</span>`:""}<div style="flex:1">${body}</div></div><div class="df">${(buttons||[["OK"]]).map((b,i)=>`<button type="button" class="${b[2]?"pri":""}" data-i="${i}">${esc(b[0])}</button>`).join("")}</div></div>`;
+ document.body.appendChild(bk);
+ const close=()=>bk.remove();
+ bk.querySelector(".dh button").onclick=close;
+ bk.addEventListener("click",e=>{const b=e.target.closest(".df button");if(b){const fn=(buttons||[["OK"]])[+b.dataset.i][1];if(fn&&fn(bk)===false)return;close()}});
+ bk.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+ if(onOpen)onOpen(bk);
+ const pri=bk.querySelector("input")||bk.querySelector(".df .pri")||bk.querySelector(".df button");setTimeout(()=>pri&&pri.focus(),30);
+ return bk;
+}
+function toast(t,ms){const el=$("toast");el.textContent=t;el.style.display="block";clearTimeout(el._t);el._t=setTimeout(()=>el.style.display="none",ms||2600)}
+
+/* ---------- Arquivos ---------- */
+function newFile(silent){
+ const name="Untitled"+(S.untitled++);
+ S.files.push({name,text:"",saved:"",orig:"",named:false,bps:[]});
+ S.open.push(name);S.active=name;persist();built=null;loadEditor();
+ cblog("New empty file created: "+name);
+ if(!silent)toast("Arquivo vazio criado. Salve com um nome terminado em .c");
+}
+function saveFile(f,after){
+ if(!f.named){
+  dialog({title:"Save file",body:`<p style="margin-top:0">Salvar em: <b>Área de Trabalho</b></p><label for="sname">Nome:</label><input type="text" id="sname" value="${esc(f.name.replace(/^Untitled\d+$/,"meu_programa"))}.c"><p style="font-size:12.5px;color:#555">Tipo: C/C++ files. Use letras sem acento, sem espaço, e termine com <b>.c</b></p><div class="note">No colégio, depois de salvar, envie também para o Google Drive: os computadores apagam tudo ao desligar</div>`,buttons:[["Salvar",bk=>{let n=bk.querySelector("#sname").value.trim().replace(/\s+/g,"_");if(!n)return false;if(!/\.c$/i.test(n))n+=".c";if(S.files.some(x=>x!==f&&x.name===n)){toast("Já existe um arquivo com esse nome");return false}const old=f.name;f.name=n;f.named=true;f.saved=f.text;S.open=S.open.map(x=>x===old?n:x);if(S.active===old)S.active=n;persist();loadEditor();cblog("Saved "+DIR+n);toast("Salvo: "+n);after&&after()},1],["Cancelar"]]});
+  return;
+ }
+ f.saved=f.text;persist();renderEditor();renderTabs();cblog("Saved "+DIR+f.name);toast("Salvo: "+f.name,1600);after&&after();
+}
+function saveAll(){const un=S.files.filter(f=>!f.named&&S.open.includes(f.name));S.files.forEach(f=>{if(f.named)f.saved=f.text});persist();renderEditor();renderTabs();if(un.length){saveFile(un[0])}else toast("Todos os arquivos foram salvos",1600)}
+function openDialog(){
+ dialog({title:"Open file",body:`<p style="margin:0">Área de Trabalho</p><div class="flist">${S.files.filter(f=>f.named).map(f=>`<button type="button" data-of="${esc(f.name)}"><svg width="16" height="16"><use href="#i-cfile"/></svg>${esc(f.name)}</button>`).join("")||"<p style='padding:8px'>Nenhum arquivo salvo</p>"}</div><p style="margin:10px 0 4px"><b>Exemplos das aulas</b></p><div class="flist">${Object.keys(EX).filter(k=>canSee(exAula(k))).map(k=>`<button type="button" data-oe="${k}"><svg width="16" height="16"><use href="#i-cfile"/></svg>${esc(EX[k].name)} <small style="color:#666">${esc(EX[k].title)}</small></button>`).join("")||"<p style='padding:8px'>Os exemplos aparecem quando o professor libera a Aula 03</p>"}</div>`,buttons:[["Cancelar"]],onOpen:bk=>{bk.querySelector(".db").addEventListener("click",e=>{const a=e.target.closest("[data-of]"),b=e.target.closest("[data-oe]");if(a){openFile(a.dataset.of);bk.remove()}if(b){openExample(b.dataset.oe);bk.remove()}})}});
+}
+function addOrOpen(name,code,force){let f=S.files.find(x=>x.name===name);if(f&&force){f.text=code;f.saved=code;f.orig=code}if(!f){f={name,text:code,saved:code,orig:code,named:true,bps:[]};S.files.push(f)}openFile(name)}
+function openExample(id){if(!canSee(exAula(id))){toast("Esta aula ainda não foi liberada");return}exitChal(true);addOrOpen(EX[id].name,EX[id].code);cblog("Opening "+DIR+EX[id].name);toast("Aberto: "+EX[id].name+". Aperte F9 para executar")}
+
+/* ---------- Desafios ---------- */
+let activeChal=null;
+function openChal(id){if(!canSee(CHA[id])){toast("Esta aula ainda não foi liberada");return}const c=CHAL[id];activeChal=id;const f=S.files.find(x=>x.name===c.name);if(!f)addOrOpen(c.name,c.code);else openFile(c.name);showChal();closeDrawer()}
+function showChal(done){const el=$("chal");if(!activeChal||F().name!==CHAL[activeChal].name){el.classList.remove("on");return}const c=CHAL[activeChal];el.classList.add("on");el.classList.toggle("done",!!(done||S.prog.ch[activeChal]));$("chalt").textContent=done?"Desafio concluído!":c.title;$("chald").textContent=done?"Muito bem! O resultado bateu com o esperado":(c.desc+" Dica: "+c.hint)}
+function exitChal(silent){activeChal=null;showChal()}
+$("chalx").onclick=()=>exitChal();
+function checkChal(out){
+ if(!activeChal)return;const c=CHAL[activeChal];if(F().name!==c.name)return;
+ if(/\.\.\./.test(F().text.replace(/\/\/.*|\/\*[\s\S]*?\*\//g,"")))return;
+ if(c.check(out)){S.prog.ch[activeChal]=true;persist();showChal(true);toast("Desafio concluído!",3000)}
+}
+
+/* ---------- Compilacao ---------- */
+let built=null;
+const fpath=()=>DIR+F().name;
+const sec=()=>"0 minute(s), 0 second(s)";
+function doBuild(rebuild){
+ const f=F();
+ if(!f.named){return new Promise(res=>{dialog({title:"Build",icon:"!",body:`<p>Para compilar, o arquivo precisa ser salvo com a extensão <b>.c</b></p>`,buttons:[["Salvar",()=>{saveFile(f,()=>res(doBuild(rebuild)))},1],["Cancelar",()=>res(null)]]})})}
+ if(f.text!==f.saved){f.saved=f.text;persist();renderEditor();renderTabs()}
+ const r=CLab.compile(f.text);
+ const P=fpath(),O=P.replace(/\.c$/i,".o"),E=P.replace(/\.c$/i,".exe");
+ BLOG=[{t:`-------------- ${rebuild?"Clean":"Build"} file: "no target" in "no project" (compiler: unknown)---------------`,c:"g"},{t:""}];
+ if(rebuild)BLOG.push({t:"Cleaned \"no target\""},{t:""},{t:`-------------- Build file: "no target" in "no project" (compiler: unknown)---------------`,c:"g"},{t:""});
+ BMSG=[{m:`=== Build file: "no target" in "no project" (compiler: unknown) ===`,c:"n"}];
+ BLOG.push({t:`gcc.exe   -c "${P}" -o "${O}"`});
+ const compileDiags=r.diags.filter(d=>!d.extra.link),linkDiags=r.diags.filter(d=>d.extra.link);
+ let lastFn=null;errLines=new Set();
+ const SL=lines(f.text);compileDiags.forEach(d=>{if(!d.fn&&d.line>0){for(let i=Math.min(d.line,SL.length)-1;i>=0;i--){const mm=/^\s*(?:int|float|double|char|void|long|unsigned)[\w\s\*]*?\b(\w+)\s*\([^;]*$/.exec(SL[i]);if(mm){d.fn=mm[1];break}}}});
+ compileDiags.forEach(d=>{
+  if(d.fn&&d.fn!==lastFn){lastFn=d.fn;BLOG.push({t:`${P}: In function '${d.fn}':`});BMSG.push({f:P,m:`In function '${d.fn}':`,c:"n"})}
+  const kind=d.extra.warn?"warning":"error";
+  BLOG.push({t:`${P}:${d.line}:${d.col}: ${kind}: ${d.msg}`,c:d.extra.warn?"w":"e"});
+  BMSG.push({f:P,line:d.line,m:`${kind}: ${d.msg}`,c:d.extra.warn?"w":"e",pt:CLab.explain(d)});
+  if(d.extra.kind==="implicit"){BLOG.push({t:`${P}:1:1: note: include '<${d.extra.h}>' or provide a declaration of '${d.extra.name}'`,c:"g"});BMSG.push({f:P,line:1,m:`note: include '<${d.extra.h}>' or provide a declaration of '${d.extra.name}'`,c:"n"})}
+  if(d.extra.kind==="undecl"||d.extra.kind==="undeclconst"){BMSG.push({f:P,line:d.line,m:"note: each undeclared identifier is reported only once for each function it appears in",c:"n"})}
+  if(!d.extra.warn)errLines.add(d.line);
+ });
+ const nErr=r.diags.filter(d=>!d.extra.warn).length,nW=r.diags.filter(d=>d.extra.warn).length;
+ const compErr=compileDiags.some(d=>!d.extra.warn);
+ if(!compErr){
+  BLOG.push({t:`gcc.exe  -o "${E}" "${O}"   `});
+  if(linkDiags.length){
+   BLOG.push({t:`C:/Program Files/CodeBlocks/MinGW/bin/../lib/gcc/x86_64-w64-mingw32/14.2.0/../../../../x86_64-w64-mingw32/lib/../lib/libmingw32.a(lib64_libmingw32_a-crtexewin.o):crtexewin.c:(.text+0x130): undefined reference to \`WinMain'`,c:"e"},{t:"collect2.exe: error: ld returned 1 exit status",c:"e"});
+   BMSG.push({f:"C:\\Program ...",m:"undefined reference to `WinMain'",c:"e",pt:CLab.explain(linkDiags[0])},{m:"error: ld returned 1 exit status",c:"e",pt:CLab.explain({extra:{kind:"ld"}})});
+  }
+ }
+ const failed=nErr>0;
+ const nE2=failed?(linkDiags.length&&!compErr?2:nErr):0;
+ BLOG.push({t:`Process terminated with status ${failed?1:0} (${sec()})`},{t:`${nE2} error(s), ${nW} warning(s) (${sec()})`,c:failed?"e":(nW?"w":"o")},{t:" "});
+ BMSG.push({m:`=== Build ${failed?"failed":"finished"}: ${nE2} error(s), ${nW} warning(s) (${sec()}) ===`,c:failed?"e":"n"});
+ renderEditor();
+ S.lt=failed||nW?"bmsg":"blog";showLogs(true);renderLogs();
+ if(failed){built=null;toast(`Build failed: ${nE2} erro(s). Veja a tradução em Build messages`,3500);if(nErr&&compileDiags[0])gotoLine(compileDiags.find(d=>!d.extra.warn).line);return Promise.resolve(null)}
+ built={r,text:f.text};
+ return Promise.resolve(built);
+}
+
+/* ---------- Console e execucao ---------- */
+const con=$("con"),cbody=$("cbody");
+let running=null,dbg=null,conText="";
+function conOpen(){con.classList.add("on");con.classList.remove("minz");$("conchip").classList.remove("on")}
+function conMin(){con.classList.add("minz");if(isMobile()){con.classList.remove("on");$("conchip").classList.add("on")}}
+function conWrite(s){conText+=s;renderCon()}
+function renderCon(){
+ const waiting=running&&running.waiting;
+ cbody.innerHTML=esc(conText)+(waiting&&!isMobile()?`<input id="cinl" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Digite e aperte Enter">`:(running&&!running.ended?`<span class="blink"></span>`:""));
+ $("cfoot").classList.toggle("on",!!(waiting&&isMobile()));
+ const il=$("cinl");if(il){il.focus();il.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendInput(il.value)}})}
+ if(waiting&&isMobile())setTimeout(()=>$("cin").focus(),30);
+ cbody.scrollTop=cbody.scrollHeight;
+}
+function sendInput(v){if(!running||!running.waiting)return;running.waiting=false;conText+=v+"\n";$("cin").value="";renderCon();running.resume(v)}
+$("cinsend").onclick=()=>sendInput($("cin").value);
+$("cin").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendInput($("cin").value)}});
+cbody.addEventListener("click",()=>{if(running&&running.ended){conClose();return}const il=$("cinl");if(il)il.focus()});
+con.addEventListener("keydown",e=>{if(running&&running.ended&&!e.target.matches("input")){e.preventDefault();conClose()}});
+$("conx").onclick=()=>{if(running&&!running.ended)stopProgram("Process terminated with status -1073741510");conClose()};
+$("conmin").onclick=conMin;
+$("conchip").onclick=conOpen;
+function conClose(){con.classList.remove("on");$("conchip").classList.remove("on");if(running&&running.ended){running=null}}
+(function drag(){let sx,sy,ox,oy,on=false;$("conhead").addEventListener("pointerdown",e=>{if(e.target.closest("button")||isMobile())return;on=true;const r=con.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;$("conhead").setPointerCapture(e.pointerId)});$("conhead").addEventListener("pointermove",e=>{if(!on)return;con.style.left=Math.max(0,ox+e.clientX-sx)+"px";con.style.top=Math.max(0,oy+e.clientY-sy)+"px";con.style.right="auto"});$("conhead").addEventListener("pointerup",()=>on=false)})();
+
+function startProgram(b,debugMode){
+ if(running&&!running.ended){toast("O programa ainda está rodando. Feche o console ou use Abort");conOpen();return}
+ const E=fpath().replace(/\.c$/i,".exe");
+ conText="";$("contitle").textContent=E;conOpen();
+ const t0=performance.now();
+ const rt=new CLab.Runtime(b.r,{write:conWrite,clear:()=>{conText="";renderCon()}});
+ const gen=rt.run();
+ const R={rt,gen,waiting:false,ended:false,debug:debugMode,stepMode:null,depth:0,lastLine:0,t0};
+ running=R;
+ if(!debugMode){
+  BLOG.push({t:`-------------- Run: Debug in "no project" (compiler: unknown)---------------`,c:"g"},{t:""},{t:`Checking for existence: ${E}`},{t:`Executing: '"C:\\Program Files\\CodeBlocks/cb_console_runner.exe" "${E}"' (in '${DIR}.')`});
+  renderLogs();
+ }
+ R.resume=v=>pump(R,v);
+ pump(R,undefined);
+}
+function pump(R,val){
+ let sendVal=val,count=0;
+ try{
+  for(;;){
+   if(R.ended)return;
+   const r=R.gen.next(sendVal);sendVal=undefined;
+   if(r.done){finish(R,r.value);return}
+   const ev=r.value;
+   if(ev.k==="input"||ev.k==="pause"){R.waiting=true;if(dbg)setDbgCurrent(0);conOpen();renderCon();return}
+   if(ev.k==="line"&&R.debug){
+    const depth=R.rt.frames.length;
+    const f=F();let stop=false;
+    if(R.stepMode==="into"&&ev.line!==R.lastLine)stop=true;
+    else if(R.stepMode==="next"&&depth<=R.depth&&(ev.line!==R.lastLine||depth<R.depth))stop=true;
+    else if(R.stepMode==="cursor"&&ev.line===R.cursor)stop=true;
+    if(f.bps.includes(ev.line)&&ev.line!==R.lastLine)stop=true;
+    R.lastLine=ev.line;
+    if(stop){R.paused=true;R.depth=depth;R.stepMode=null;pausedAt(R,ev.line);return}
+   }
+   if(++count>4000){setTimeout(()=>pump(R),0);return}
+  }
+ }catch(e){
+  if(e instanceof CLab.Crash){
+   if(e.msg==="loop"){conWrite("\n");finish(R,null,"loop");return}
+   finish(R,e.code,e.msg);return}
+  console.error(e);conWrite("\n[erro interno do simulador]\n");finish(R,-1);
+ }
+}
+function finish(R,code,why){
+ R.ended=true;R.waiting=false;
+ const t=((performance.now()-R.t0)/1000).toFixed(3);
+ if(why==="loop"){conWrite(`\nO programa rodou tempo demais | talvez um laço infinito | e foi interrompido.\n`);code=-1073741510}
+ const c=code==null?0:code;
+ const hex=(c>>>0).toString(16).toUpperCase();
+ conWrite(`\nProcess returned ${c} (0x${hex})   execution time : ${t} s\nPress any key to continue.\n`);
+ if(why==="scanfamp")toast("O programa travou: provavelmente faltou o & no scanf",4500);
+ else if(why==="div0")toast("O programa travou: divisão por zero",4000);
+ else if(R.rt&&R.rt.mojibake)toast("Acentos estranhos no console? Use #include <locale.h> e setlocale(LC_ALL, \"\"); dentro da main",5000);
+ if(R.debug){dbgLog(`[Inferior 1 (process ${4312}) exited ${c===0?"normally":"with code "+c}]`);dbgLog(`Debugger finished with status ${c===0?0:1}`);endDbg()}
+ else{BLOG.push({t:`Process terminated with status ${c} (0 minute(s), ${Math.round(t)} second(s))`},{t:" "});renderLogs()}
+ renderCon();
+ checkChal(R.rt?conText.split(/\nProcess returned/)[0]:"");
+ cblog(`Program finished: returned ${c}`);
+}
+function stopProgram(msg){if(!running||running.ended)return;running.ended=true;conWrite(`\n${msg||"Process terminated"}\n`);if(running.debug){dbgLog("Debugger finished with status 1");endDbg()}else{BLOG.push({t:"Process terminated by user",c:"w"});renderLogs()}}
+
+/* ---------- Depuracao ---------- */
+function dbgLog(t,c){DBGLOG.push({t,c});if(S.lt==="dbg")renderLogs()}
+function setDbgCurrent(n){curLine=n;renderEditor()}
+async function startDebug(){
+ if(running&&running.debug&&running.paused){running.paused=false;setDbgCurrent(0);conOpen();pump(running);return}
+ if(running&&!running.ended){toast("Já existe um programa rodando");return}
+ const b=built&&built.text===F().text?built:await doBuild(false);
+ if(!b)return;
+ const E=fpath().replace(/\.c$/i,".exe");
+ DBGLOG=[];watches=[];stackNames=[];
+ [["Building to ensure sources are up-to-date"],["Selecting target: "],["Adding source dir: "+DIR],["Changing directory to: "+DIR],["Starting debugger: C:\\Program Files\\CodeBlocks\\MinGW\\bin\\gdb.exe -nx -fullname -quiet  -args "+E.replace(/\\/g,"/")],["done"],["Setting breakpoints"],["Debugger name and version: GNU gdb (GDB) 14.2"]].forEach(x=>dbgLog(x[0]));
+ if(!F().bps.length)dbgLog("Nenhum breakpoint marcado: o programa vai rodar até o fim. Toque no número de uma linha para marcar","w");
+ dbg=true;S.lt="dbg";showLogs(true);renderLogs();setDbgTools();
+ startProgram(b,true);
+}
+function pausedAt(R,line){
+ dbgLog(`At ${fpath()}:${line}`);
+ watches=R.rt.snapshot();stackNames=R.rt.stack();
+ setDbgCurrent(line);
+ const L=lines(src.value);cw.scrollTop=Math.max(0,(line-5)*20);
+ if(isMobile())conMin();
+ S.lt="dbg";showLogs(true);renderLogs();setDbgTools();
+ toast(`Parado na linha ${line}. F7 avança uma linha, F8 continua`,2400);
+}
+function step(mode){
+ if(!running||!running.debug){if(mode==="cursor"||mode==="next"||mode==="into"){startDebugStep(mode)}return}
+ if(!running.paused)return;
+ running.paused=false;running.stepMode=mode;
+ if(mode==="cursor")running.cursor=caretPos();
+ setDbgCurrent(0);
+ pump(running);
+}
+async function startDebugStep(mode){
+ const b=built&&built.text===F().text?built:await doBuild(false);if(!b)return;
+ await startDebug();
+ if(running){running.stepMode=mode==="cursor"?"cursor":"into";if(mode==="cursor")running.cursor=caretPos()}
+}
+function stopDbg(){if(running&&running.debug){stopProgram("Debugger stopped");conClose()}}
+function endDbg(){dbg=null;curLine=0;watches=[];stackNames=[];renderEditor();renderLogs();setDbgTools()}
+function setDbgTools(){}
+
+/* ---------- Comandos ---------- */
+async function buildRun(){
+ if(running&&!running.ended){toast("O programa ainda está rodando. Feche o console primeiro");conOpen();return}
+ const b=await doBuild(false);if(b)startProgram(b,false);
+}
+function runOnly(){
+ if(built&&built.text===F().text&&F().named){startProgram(built,false);return}
+ dialog({title:"Run",icon:"?",body:"<p>It seems that this file has not been built yet.<br>Do you want to build it now?</p><p style='color:#555;font-size:12.5px'>Tradução: parece que este arquivo ainda não foi compilado. Deseja compilar agora?</p>",buttons:[["Yes",()=>{buildRun()},1],["No"],["Cancel"]]});
+}
+function commentSel(on){
+ const v=src.value,a=src.selectionStart,b=src.selectionEnd,ls=v.lastIndexOf("\n",a-1)+1;let le=v.indexOf("\n",b);if(le<0)le=v.length;
+ const seg=v.slice(ls,le).split("\n").map(l=>on?"//"+l:l.replace(/^(\s*)\/\//,"$1")).join("\n");
+ src.focus();src.setSelectionRange(ls,le);insertText(seg);
+}
+function find(next){const q=$("findq").value;if(!q)return;const v=src.value;let i=v.indexOf(q,next?src.selectionEnd:0);if(i<0)i=v.indexOf(q);if(i<0){$("findinfo").textContent="Não encontrado";return}$("findinfo").textContent="";src.focus();src.setSelectionRange(i,i+q.length);const ln=v.slice(0,i).split("\n").length;cw.scrollTop=Math.max(0,(ln-4)*20);caretPos()}
+$("findnext").onclick=()=>find(true);$("findq").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();find(true)}if(e.key==="Escape")$("findbar").classList.remove("on")});$("findclose").onclick=()=>$("findbar").classList.remove("on");
+async function copyCode(){try{await navigator.clipboard.writeText(src.value);toast("Código copiado. Cole no Drive ou no Docs")}catch(e){src.focus();src.select();toast("Selecionado. Use Ctrl+C para copiar")}}
+
+function newMenu(btn){const r=btn.getBoundingClientRect();showMenu([["Empty file","Arquivo vazio | o que usamos na aula |","",()=>newFile()],"hr",["Class...","","",null],["Project...","Projeto | usado para depurar |","",null],["Build target...","","",null],["File...","","",null],["Custom...","","",null],["From template...","","",null],["Nassi Shneiderman diagram","","",null]],r.left,r.bottom)}
+function cmd(c,btn){
+ switch(c){
+  case "new":return btn?newMenu(btn):newFile();
+  case "empty":return newFile();
+  case "open":return openDialog();
+  case "save":return saveFile(F());
+  case "saveall":return saveAll();
+  case "undo":src.focus();document.execCommand("undo");return;
+  case "redo":src.focus();document.execCommand("redo");return;
+  case "cut":src.focus();if(!document.execCommand("cut"))toast("Use Ctrl+X");return;
+  case "copy":src.focus();if(src.selectionStart===src.selectionEnd){toast("Selecione um trecho primeiro | Ctrl+A seleciona tudo |");return}navigator.clipboard&&navigator.clipboard.writeText(src.value.slice(src.selectionStart,src.selectionEnd)).then(()=>toast("Copiado",1200),()=>document.execCommand("copy"));return;
+  case "paste":src.focus();navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText().then(t=>insertText(t),()=>toast("Use Ctrl+V ou segure e cole")):toast("Use Ctrl+V");return;
+  case "selall":src.focus();src.select();return;
+  case "find":$("findbar").classList.add("on");$("findq").focus();return;
+  case "build":return doBuild(false);
+  case "run":return runOnly();
+  case "buildrun":return buildRun();
+  case "rebuild":return doBuild(true);
+  case "abort":if(running&&!running.ended){stopProgram("Process terminated by user (Abort)");}else toast("Nada para interromper agora");return;
+  case "debug":return startDebug();
+  case "tocursor":return step("cursor");
+  case "next":return step("next");
+  case "stepin":return step("into");
+  case "stopdbg":return stopDbg();
+  case "bp":return toggleBp(caretPos());
+  case "panel":return toggleMgmt();
+  case "logs":return showLogs();
+  case "comment":return commentSel(true);
+  case "uncomment":return commentSel(false);
+  case "copycode":return copyCode();
+  case "close":return closeFile(S.active);
+  case "aulas":return openDrawer("inicio");
+  case "atalhos":return openDrawer("tela");
+  case "erros":return openDrawer("erros");
+  case "tour":return startTour();
+ }
+}
+const MENUS={
+ file:[["New","Novo","",null,"sub:new"],["Open...","Abrir","Ctrl+O","open"],["Save file","Salvar arquivo","Ctrl+S","save"],["Save all files","Salvar todos","Ctrl+Shift+S","saveall"],"hr",["Copiar código","Para colar no Drive","","copycode"],["Close file","Fechar arquivo","Ctrl+W","close"]],
+ edit:[["Undo","Desfazer","Ctrl+Z","undo"],["Redo","Refazer","Ctrl+Y","redo"],"hr",["Cut","Recortar","Ctrl+X","cut"],["Copy","Copiar","Ctrl+C","copy"],["Paste","Colar","Ctrl+V","paste"],"hr",["Select all","Selecionar tudo","Ctrl+A","selall"],["Comment","Comentar linhas","Ctrl+Shift+C","comment"]],
+ view:[["Manager","Management / Workspace","Shift+F2","panel"],["Logs","Logs & others","F2","logs"]],
+ project:[["Nenhum projeto","","",null]],
+ build:[["Build","Compilar","Ctrl+F9","build"],["Run","Executar","Ctrl+F10","run"],["Build and run","Compilar e executar","F9","buildrun"],["Rebuild","Recompilar","Ctrl+F11","rebuild"],"hr",["Abort","Interromper","","abort"]],
+ debug:[["Nenhuma opção","","",null]],
+ help:[["Guia da tela","Tour pelas áreas do Code::Blocks","","tour"],["Atalhos e ícones","","","atalhos"],["Erros traduzidos","","","erros"]]
+};
+let menuEl=null;
+function showMenu(items,x,y,owner){
+ hideMenu();menuEl=document.createElement("div");menuEl.className="menu";menuEl.setAttribute("role","menu");
+ menuEl.innerHTML=items.map((it,i)=>it==="hr"?"<hr>":`<button type="button" role="menuitem" data-i="${i}" ${(it[3]||it[4])?"":"disabled"}><span></span><span>${esc(it[0])}${it[1]?`<small>${esc(it[1])}</small>`:""}</span><kbd>${esc(it[2]||"")}${it[4]?" ▸":""}</kbd></button>`).join("");
+ document.body.appendChild(menuEl);
+ const w=menuEl.offsetWidth;menuEl.style.left=Math.max(4,Math.min(x,innerWidth-w-4))+"px";menuEl.style.top=y+"px";
+ menuEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const it=items[+b.dataset.i];if(it[4]==="sub:new"){const r=b.getBoundingClientRect();newMenu({getBoundingClientRect:()=>({left:Math.min(r.right,innerWidth-260),bottom:r.top})});return}hideMenu();if(typeof it[3]==="function")it[3]();else if(it[3])cmd(it[3])});
+ menuEl._owner=owner;
+}
+function hideMenu(){if(menuEl){menuEl.remove();menuEl=null}document.querySelectorAll(".menubar>button").forEach(b=>b.classList.remove("open"))}
+$("menubar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.dataset.menu)return;const was=menuEl&&menuEl._owner===b;hideMenu();if(was)return;b.classList.add("open");const r=b.getBoundingClientRect();showMenu(MENUS[b.dataset.menu],r.left,r.bottom,b)});
+document.addEventListener("pointerdown",e=>{if(menuEl&&!e.target.closest(".menu")&&!e.target.closest(".menubar")&&!e.target.closest("#t_new"))hideMenu()});
+
+/* ---------- Simbolos ---------- */
+let SHOW_AULAS=false;
+const SYMS=[
+ ["main","Função main","Todo programa em C precisa de uma main, porque é por ela que o computador começa a rodar o código. Sem a main o programa não funciona. Tudo o que o programa faz a gente escreve dentro das chaves dela","int main() {\n    printf(\"Ola!\");\n    return 0;\n}","int main() {\n    \n    return 0;\n}"],
+ ["#include","Diretiva de pré-processador","Também é conhecida como biblioteca. Fica no começo do código e traz funções prontas para o nosso programa. A stdio.h traz o printf e o scanf, e a locale.h traz o setlocale, que arruma os acentos","#include <stdio.h>\n#include <locale.h>","#include <>"],
+ ["{ }","Chaves","Marcam onde um bloco de código começa e onde termina. Tudo o que é da main fica entre as chaves dela","int main() { ... }","{}"],
+ ["( )","Parênteses","Vêm depois do nome de uma função. Dentro deles vai o que a função precisa para trabalhar","printf(\"Oi\");","()"],
+ [";","Ponto e vírgula","Termina cada instrução, como o ponto final de uma frase. Esquecer o ponto e vírgula é o erro mais comum","int idade = 16;",";"],
+ ["printf","Função printf","Mostra uma mensagem na tela. O texto vai dentro das aspas","printf(\"Ola, turma!\");","printf(\"\");"],
+ ["\" \"","Aspas duplas","Guardam um texto. Tudo o que estiver entre as aspas aparece igualzinho na tela","printf(\"Bom dia!\");","\"\""],
+ ["scanf","Função scanf","Lê o que o usuário digita no teclado e guarda numa variável","scanf(\"%d\", &idade);","scanf(\"%d\", &);"],
+ ["%","Porcento","Marca o lugar onde entra o valor de uma variável. %d é para número inteiro, %f para número decimal, %c para uma letra e %s para texto","printf(\"%d anos\", idade);","%"],
+ ["&","E comercial","No scanf, ele vem antes da variável e mostra onde guardar o que foi digitado. Esqueceu o &, o programa trava","scanf(\"%d\", &idade);","&"],
+ [",","Vírgula","Separa as partes que vão dentro dos parênteses de uma função, como no printf, no scanf e no setlocale","setlocale(LC_ALL, \"Portuguese\");","," ],
+ ["\\n","Nova linha","Pula para a linha de baixo na tela","printf(\"Linha 1\\nLinha 2\");","\\n"],
+ ["\\","Contrabarra","Começa um comando especial dentro do texto, como o \\n, que pula linha","printf(\"Oi\\n\");","\\"],
+ ["//","Comentário de uma linha","Serve para escrever anotações no código. O computador ignora tudo o que vem depois das duas barras","// mostra a idade na tela","// "],
+ ["' '","Aspas simples","Guardam uma letra só","char letra = 'L';","''"],
+ ["+ - *","Mais, menos e vezes","Fazem as contas de soma, subtração e multiplicação","total = preco * 2;","+"],
+ ["/","Barra","Faz a divisão","media = soma / 2;","/"],
+ ["[ ]","Colchetes","Dizem quantas letras cabem num texto guardado numa variável","char nome[20];","[]"],
+ ["#","Hashtag","Aparece no começo do #include, avisando que aquela linha chama uma biblioteca","#include <stdio.h>","#"],
+ ["return 0","Return","É o fim do programa. O return 0 fica na última linha dentro da main, antes da chave de fechamento, e avisa que o programa terminou sem erro. A chave só fecha o bloco, quem encerra o programa é o return","int main() {\n    printf(\"Ola!\");\n    return 0;\n}","return 0;"]
+];
+function symDialog(){
+ dialog({title:"Símbolos | Funções",body:`<div class="symgrid">${SYMS.map((x,i)=>`<button type="button" class="symb" data-s="${i}"><span class="sy">${esc(x[0])}</span><span>${esc(x[1])}</span></button>`).join("")}</div>`,buttons:[["Fechar"]],onOpen:bk=>{const d=bk.querySelector(".dlg");d.style.width="min(560px,100%)";d.classList.add("symdlg");const pop=document.createElement("div");pop.className="sympop";pop.hidden=true;pop.innerHTML='<div class="spbox" role="dialog" aria-label="Detalhe do símbolo"><button type="button" class="spx" aria-label="Fechar">✕</button><div class="spc"></div></div>';d.appendChild(pop);const closePop=()=>{pop.hidden=true;bk.querySelectorAll(".symb").forEach(x=>x.classList.remove("on"))};pop.addEventListener("click",e=>{if(e.target===pop||e.target.closest(".spx"))closePop()});bk.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pop.hidden){e.stopPropagation();closePop()}},true);bk.querySelector(".db").addEventListener("click",e=>{const b=e.target.closest(".symb");if(!b)return;bk.querySelectorAll(".symb").forEach(x=>x.classList.toggle("on",x===b));const x=SYMS[+b.dataset.s];pop.querySelector(".spc").innerHTML=`<div class="sybig">${esc(x[0])}</div><b>${esc(x[1])}</b><p>${esc(x[2])}</p><pre>${esc(x[3])}</pre>`;pop.hidden=false;pop.querySelector(".spx").focus()})}});
+}
+$("btnSym").onclick=()=>{hideMenu();symDialog()};
+
+/* ---------- Atalhos ---------- */
+document.addEventListener("keydown",e=>{
+ const k=e.key,c=e.ctrlKey||e.metaKey,s=e.shiftKey;
+ if(document.querySelector(".dlg-back")||$("intro").classList.contains("on"))return;
+ if($("tour").classList.contains("on")){if(k==="Escape")endTour();if(k==="ArrowRight")tourGo(1);if(k==="ArrowLeft")tourGo(-1);return}
+ let m=null;
+ if(k==="F9"&&!c)m="buildrun";else if(k==="F9"&&c)m="build";else if(k==="F10"&&c)m="run";else if(k==="F11"&&c)m="rebuild";
+ 
+ else if(k==="F2"&&s)m="panel";else if(k==="F2")m="logs";
+ else if(c&&s&&(k==="S"||k==="s"))m="saveall";else if(c&&(k==="s"||k==="S"))m="save";else if(c&&(k==="o"||k==="O"))m="open";else if(c&&(k==="f"||k==="F"))m="find";
+ else if(c&&s&&(k==="C"||k==="c"))m="comment";else if(c&&s&&(k==="X"||k==="x"))m="uncomment";
+ if(m){e.preventDefault();cmd(m)}
+ if(k==="Escape"){hideMenu();if($("drawer").classList.contains("on"))closeDrawer()}
+});
+
+/* ---------- Aulas (gaveta) ---------- */
+let curLesson="inicio";
+function openDrawer(id){curLesson=id||curLesson;$("drawer").classList.add("on");renderDrawer()}
+function closeDrawer(){$("drawer").classList.remove("on")}
+function renderDrawer(){
+ if(!canSee(curLesson)||(!SHOW_AULAS&&LESSONS.find(l=>l.id===curLesson&&(l.aula||l.admin))))curLesson="inicio";
+ $("dwnav").innerHTML=LESSONS.filter(l=>(!l.admin||isAdmin)&&(SHOW_AULAS||!(l.aula||l.admin))).map(l=>{const ok=canSee(l.id);const lockedForStudents=l.aula&&!REL[l.id];return `<button type="button" class="${l.id===curLesson?"on":""}${l.admin?" adm":""}" data-goto="${l.id}" ${ok?"":"disabled"}>${esc(l.nav)}${!ok?" · em breve":(lockedForStudents&&isAdmin&&!asStudent?" · bloqueada":"")}</button>`}).join("");
+ const L=LESSONS.find(l=>l.id===curLesson);$("dwtitle").textContent=L.nav==="Comece aqui"?"Aulas":L.nav;
+ $("dwb").innerHTML=L.html();$("dwb").scrollTop=0;
+ const sel=$("dwnav").querySelector(".on");sel&&sel.scrollIntoView({block:"nearest",inline:"center"});
+ document.querySelectorAll(".quiz").forEach(qz=>{const id=qz.dataset.quiz;const saved=S.prog.quiz[id]||{};Object.keys(saved).forEach(i=>{const inp=qz.querySelector(`input[name="${id}_${i}"][value="${saved[i]}"]`);if(inp){inp.checked=true;markQ(id,+i,+saved[i])}})});
+}
+function markQ(id,i,v){const q=QUIZ[id][i];const box=document.querySelectorAll(`input[name="${id}_${i}"]`);box.forEach(b=>{const l=b.closest("label");l.classList.remove("right","wrong");if(+b.value===q.a&&+b.value===v)l.classList.add("right");else if(+b.value===v)l.classList.add("wrong")});$(`fb_${id}_${i}`).textContent=(v===q.a?"Certo! ":"Ainda não. ")+q.e}
+$("dwb").addEventListener("change",e=>{const i=e.target;
+ if(i.dataset.rel){setRel({[i.dataset.rel]:i.checked});return}
+ if(i.id==="asStudent"){asStudent=i.checked;if(asStudent)curLesson="inicio";renderDrawer();toast(asStudent?"Visão do aluno ligada":"Visão do professor");return}
+ if(i.type!=="radio")return;const [id,n]=i.name.split("_");S.prog.quiz[id]=S.prog.quiz[id]||{};S.prog.quiz[id][n]=+i.value;persist();markQ(id,+n,+i.value)});
+$("dwb").addEventListener("click",e=>{const x=e.target.closest("[data-ex]"),c=e.target.closest("[data-ch]"),g=e.target.closest("[data-goto]"),a=e.target.closest("[data-act]");if(x){openExample(x.dataset.ex);closeDrawer()}if(c)openChal(c.dataset.ch);if(g){curLesson=g.dataset.goto;renderDrawer()}if(a&&a.dataset.act==="tour"){closeDrawer();startTour()}if(a&&a.dataset.act==="firstlesson"){const f=LESSONS.find(l=>l.aula&&canSee(l.id));if(f){curLesson=f.id;renderDrawer()}else toast("Nenhuma aula liberada ainda. O professor libera conforme as aulas acontecem",3500)}
+ const ra=e.target.closest("[data-relall]");if(ra){const v=ra.dataset.relall==="1";const o={};LESSONS.filter(l=>l.aula).forEach(l=>o[l.id]=v);setRel(o)}});
+$("dwnav").addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(g&&!g.disabled){curLesson=g.dataset.goto;renderDrawer()}});
+$("dwclose").onclick=closeDrawer;$("btnAulas").onclick=()=>openDrawer();
+/* ---------- Acesso escondido as Aulas ---------- */
+const AULAS_H="49ce01d41acfd3cc4584f304f090ba0e11f816e2dd09a396542faeb4d6420509";
+function sha256hex(str){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ const b=new TextEncoder().encode(str),l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=0x80;const dv=new DataView(m.buffer);dv.setUint32(n-4,l*8);
+ let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const w=new Array(64),r=(x,k)=>(x>>>k)|(x<<(32-k));
+ for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+  let[a,b2,c,d,e,f,g,hh]=h;for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+w[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&b2)^(a&c)^(b2&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0}
+  h=[h[0]+a,h[1]+b2,h[2]+c,h[3]+d,h[4]+e,h[5]+f,h[6]+g,h[7]+hh].map(x=>x|0)}
+ return h.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")}
+function showAulas(){SHOW_AULAS=true;$("intro").classList.remove("on");try{sessionStorage.setItem("labc_aulas","1")}catch(e){}const b=$("btnAulas");b.hidden=false;b.textContent=isAdmin?"Aulas · Admin":"Aulas";openDrawer()}
+function askAulas(){
+ if(SHOW_AULAS){openDrawer();return}
+ dialog({title:"Acesso às aulas",body:'<p style="margin-top:0">Digite a senha do professor</p><input id="aulasPw" type="password" inputmode="numeric" autocomplete="off" style="width:100%;font-size:18px;padding:8px;border:1px solid #888"><p id="aulasErr" style="color:#b00;margin:8px 0 0" hidden>Senha incorreta</p>',
+  buttons:[["Cancelar"],["Entrar",bk=>{const v=bk.querySelector("#aulasPw").value.trim();if(sha256hex("labc-aulas:"+v)===AULAS_H){setTimeout(showAulas,0);return true}bk.querySelector("#aulasErr").hidden=false;bk.querySelector("#aulasPw").select();return false},true]],
+  onOpen:bk=>{bk.querySelector("#aulasPw").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();bk.querySelector('.df .pri').click()}})}});
+}
+try{if(sessionStorage.getItem("labc_aulas")==="1"){SHOW_AULAS=true;$("btnAulas").hidden=false}}catch(e){}
+function checkHash(){if(/^#\/?aulas$/i.test(location.hash))askAulas()}
+window.addEventListener("hashchange",checkHash);setTimeout(checkHash,400);
+function easter(){dialog({title:"Code::Blocks 10.19?",body:'<p style="margin-top:0"><b>Seres humanos</b>, isso é uma pequena brincadeira minha</p><p>O Code::Blocks de verdade está na versão <b>25.03</b>. O número vem da data de lançamento: o 25 é o ano de 2025 e o 03 é o mês de março. Ele é gratuito, de código aberto, e vem com o compilador gcc do MinGW, que transforma o nosso código em C num programa</p><p>Aqui no simulador a versão virou <b>10.19</b> -&gt; o 10 é do maior jogador do século, <b>Lionel Messi</b>. E o 19 é do seu sucessor, <b>Lamine Yamal</b></p>',buttons:[["Fechar"]],onOpen:bk=>{const d=bk.querySelector(".dlg");d.style.width="min(560px,100%)";d.classList.add("symdlg","eggdlg")}})}
+(()=>{let n=0,t=0;const w=$("wtitle");w.addEventListener("click",e=>{if(e.target.closest("#ver10")){easter();return}const now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=5){n=0;askAulas()}});w.addEventListener("keydown",e=>{if(e.target.closest("#ver10")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();easter()}})})();
+document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.altKey&&(e.key==="a"||e.key==="A")){e.preventDefault();askAulas()}});
+
+/* ---------- Guia da tela ---------- */
+const TOUR=[
+ {el:"menubar",t:"Barra de menus",d:["Pessoal, aqui em cima ficam os menus: File, Edit, View, Build","Todas as funções do Code::Blocks estão aqui","Ele é todo em inglês, então guardem: File é Arquivo, Edit é Editar e Build é Compilar"]},
+ {el:"t_new",t:"Novo arquivo",d:["Esta folha com o sinal de mais é por onde vocês começam","Cliquem nela e escolham Empty file para criar um arquivo vazio, do jeito que fazemos na aula"]},
+ {el:["t_open","t_saveall"],t:"Abrir e salvar",d:["A pasta abre um arquivo que vocês já salvaram","O disquete salva o arquivo aberto, e os dois disquetes salvam todos de uma vez","Atenção: no colégio, salvem sempre no Google Drive, porque os computadores apagam tudo ao desligar"]},
+ {el:["t_build","t_buildrun"],t:"Compilar e executar",d:["A engrenagem só compila e a seta verde só executa","A engrenagem com a seta verde faz as duas coisas de uma vez: é o botão que mais vamos usar","O atalho dele é a tecla F9"]},
+ {el:"mgmt",t:"Management e Workspace",d:["Este painel da esquerda é o Management","O Workspace mostra os projetos abertos","Na aba Files ficam os arquivos e na aba Symbols aparecem as funções do código"],pre:()=>toggleMgmt(true),post:()=>{if(isMobile())toggleMgmt(false)}},
+ {el:"edcol",t:"Editor",d:["É aqui que vocês digitam o código","Os números à esquerda são as linhas, os mesmos que aparecem nas mensagens de erro","A barrinha amarela marca linhas alteradas e ainda não salvas, e a verde, as que já foram salvas"]},
+ {el:"logs",t:"Logs & others",d:["Aqui o Code::Blocks conversa com vocês","O Build log mostra a compilação passo a passo","O Build messages lista os erros em vermelho e os avisos em azul, com a linha","Neste simulador, cada erro vem com a tradução para o português"],pre:()=>showLogs(true)},
+ {el:"status",t:"Barra de status",d:["Aqui embaixo aparece o caminho do arquivo, a codificação e a linha e coluna onde está o cursor","Isso ajuda bastante na hora de encontrar a linha de um erro"]},
+ {el:"t_buildrun",t:"Agora é com vocês!",d:["Cliquem na engrenagem com a seta verde ou apertem F9 para compilar e executar o código","A janela preta do console vai abrir com o resultado"]}
+];
+let tI=0;
+function startTour(){$("intro").classList.remove("on");closeDrawer();hideMenu();tI=0;$("tour").classList.add("on");tourShow()}
+function endTour(done){const s=TOUR[tI];s&&s.post&&s.post();$("tour").classList.remove("on");if(done&&!S.introDone){S.introDone=true;persist();toast("Pronto! Agora é com você: aperte F9 para executar",3500)}else if(!S.introDone){$("intro").classList.add("on")}}
+function tourGo(d){const s=TOUR[tI];s.post&&s.post();tI+=d;if(tI<0)tI=0;if(tI>=TOUR.length){endTour(true);return}tourShow()}
+function tourShow(){
+ const s=TOUR[tI];s.pre&&s.pre();
+ setTimeout(()=>{
+  const ids=Array.isArray(s.el)?s.el:[s.el];
+  if(ids[0].startsWith("t_"))$(ids[0]).scrollIntoView({block:"nearest",inline:"center"});
+  let r1=$(ids[0]).getBoundingClientRect(),r2=$(ids[ids.length-1]).getBoundingClientRect();
+  const r={left:Math.min(r1.left,r2.left),top:Math.min(r1.top,r2.top),right:Math.max(r1.right,r2.right),bottom:Math.max(r1.bottom,r2.bottom)};
+  const h=$("thole");h.style.left=(r.left-4)+"px";h.style.top=(r.top-4)+"px";h.style.width=(r.right-r.left+8)+"px";h.style.height=(r.bottom-r.top+8)+"px";
+  const c=$("tcard");c.innerHTML=`<h3>${esc(s.t)}</h3>${(Array.isArray(s.d)?s.d:[s.d]).map(x=>`<p>${esc(x)}</p>`).join("")}<div class="tn"><span>${tI+1} de ${TOUR.length}</span><span style="display:flex;gap:6px"><button class="btn sec" type="button" id="tprev" ${tI?"":"disabled"}>Voltar</button><button class="btn" type="button" id="tnext">${tI===TOUR.length-1?"Concluir":"Próximo"}</button></span></div><button type="button" id="tskip" style="position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;cursor:pointer" aria-label="Sair do guia">✕</button>`;
+  c.style.position="fixed";
+  const ch=c.offsetHeight,cwid=c.offsetWidth;
+  let top=r.bottom+12;if(top+ch>innerHeight-8)top=r.top-ch-12;if(top<8)top=Math.max(8,(innerHeight-ch)/2);
+  c.style.top=top+"px";c.style.left=Math.max(10,Math.min(r.left,innerWidth-cwid-10))+"px";
+  $("tnext").onclick=()=>tourGo(1);$("tprev").onclick=()=>tourGo(-1);$("tskip").onclick=()=>endTour(false);$("tnext").focus();
+ },s.pre?30:0);
+}
+$("btnTour").onclick=startTour;
+
+/* ---------- Inicio ---------- */
+window.addEventListener("resize",()=>{sizeTA();renderCon()});
+async function setRel(changes){
+ if(!dbRef||saving)return;saving=true;
+ const next=Object.assign({},REL,changes);
+ try{await dbRef.set({liberadas:next,atualizado:Date.now()});REL=next;relAt=Date.now();toast("Liberação salva para todos os alunos",2200)}
+ catch(e){toast("Não foi possível salvar. Só a conta do professor pode alterar",4000)}
+ saving=false;if($("drawer").classList.contains("on"))renderDrawer();
+}
+async function initServer(){
+ const C=window.claude;if(!C||!C.use){relState="off";return}
+ try{const u=await C.use("user");isAdmin=!!(u&&(await u.isOwner()));}catch(e){isAdmin=false}
+ if(isAdmin&&SHOW_AULAS){$("btnAulas").hidden=false;$("btnAulas").textContent="Aulas · Admin";cblog("Conta do professor reconhecida: aba Admin disponível")}
+ let db=null;try{db=await C.use("db")}catch(e){}
+ if(!db){relState="off";if($("drawer").classList.contains("on"))renderDrawer();return}
+ dbRef=db.doc("config/aulas");
+ const tm=setTimeout(()=>{if(relState==="loading"){relState="off";if($("drawer").classList.contains("on"))renderDrawer()}},10000);
+ dbRef.onSnapshot(snap=>{clearTimeout(tm);relState="ok";const d=snap.exists?snap.data():null;REL=Object.assign({},(d&&d.liberadas)||{});relAt=(d&&d.atualizado)||0;if($("drawer").classList.contains("on"))renderDrawer()},()=>{clearTimeout(tm);relState="off"});
+}
+initServer();
+loadEditor();renderLogs();setDbgTools();
+if(isMobile())showLogs(false);
+if(!S.introDone)$("intro").classList.add("on");
+$("introGo").onclick=startTour;
+$("introBack").onclick=()=>$("intro").classList.remove("on");
+$("btnHome").onclick=()=>{hideMenu();closeDrawer();$("introBack").hidden=!S.introDone;$("intro").scrollTop=0;$("intro").classList.add("on")};
+}
+</script>
+</body>
+</html>
