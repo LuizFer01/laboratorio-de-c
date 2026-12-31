@@ -29,7 +29,7 @@ button{font:inherit;color:inherit}
 .menubar::-webkit-scrollbar{display:none}
 .menubar>button{background:none;border:0;padding:6px 9px;cursor:pointer;flex:none}
 .menubar>button:hover,.menubar>button.open{background:var(--sel)}
-#btnSym{background:#9e9e9e;color:#000}#btnSym:hover{background:#8a8a8a}
+#btnSym,#btnTela{background:#9e9e9e;color:#000}#btnTela{margin-left:1px}#btnSym:hover,#btnTela:hover{background:#8a8a8a}
 .toolbar{display:flex;align-items:center;gap:1px;padding:3px 4px;background:var(--ui);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
 .toolbar .sep{width:1px;align-self:stretch;margin:3px 4px;background:var(--line);flex:none}
 .toolbar .grip{width:4px;align-self:stretch;margin:2px 2px;background:repeating-linear-gradient(#aaa 0 1px,transparent 1px 3px);flex:none}
@@ -48,10 +48,10 @@ button{font:inherit;color:inherit}
     <button type="button" class="ico" id="btnHome" aria-label="Voltar para a tela de início" title="Tela de início"><i></i><i></i><i></i><i></i></button>
     <h1 id="wtitle">main.c <small>· Code::Blocks <span id="ver10" role="button" tabindex="0" title="Por que 10.19?" style="cursor:pointer">10.19</span> | simulador |</small></h1>
     <button class="tb-btn alt" id="btnTour" type="button">Guia<span class="lg"> da tela</span></button>
-    <button class="tb-btn" id="btnAulas" type="button" hidden>Aulas</button>
+    <button class="tb-btn alt" id="btnAulas" type="button" hidden>Aulas</button>
   </div>
   <nav class="menubar" id="menubar" aria-label="Menus">
-    <button type="button" data-menu="file">File</button><button type="button" data-menu="edit">Edit</button><button type="button" data-menu="view">View</button><button type="button" data-menu="project">Project</button><button type="button" data-menu="build">Build</button><button type="button" data-menu="debug">Debug</button><button type="button" data-menu="help">Help</button><button type="button" id="btnSym">Símbolos | Funções</button>
+    <button type="button" data-menu="file">File</button><button type="button" data-menu="edit">Edit</button><button type="button" data-menu="view">View</button><button type="button" data-menu="project">Project</button><button type="button" data-menu="build">Build</button><button type="button" data-menu="debug">Debug</button><button type="button" data-menu="help">Help</button><button type="button" id="btnSym">Símbolos | Funções</button><button type="button" id="btnTela">Conheça o Code::Blocks</button>
   </nav>
   <div class="toolbar" id="toolbar" role="toolbar" aria-label="Barra de ferramentas"></div>
 
@@ -222,6 +222,20 @@ table.bm tr.pt td b{font-weight:600}
 .symdlg .symd pre{background:#0c0c0c;color:#e6e6e6;border:1px solid #333}
 .symdlg .symd .btn.sec{background:transparent;color:#3ddc84;border-color:#3ddc84}
 .symdlg{position:relative}
+@media (max-width:700px){.symsize .db{height:min(78vh,760px);overflow:auto;display:flex;flex-direction:column}.symsize .symgrid{flex:1;grid-auto-rows:1fr}.symsize .symb{min-height:84px}.symsize .symb .sy{font-size:20px}}
+.teladlg .db{max-height:min(78vh,760px);overflow:auto}
+.telabody{font-size:15px;line-height:1.55;color:#e6e6e6}
+.telabody h4{text-align:center;color:#fff;font-size:17px;margin:22px 0 10px;padding-bottom:6px;border-bottom:1px solid #333}
+.telabody h4:first-child{margin-top:4px}
+.telabody p{color:#d6d6d6!important;margin:6px 0}
+.telabody b{color:#fff}
+.telabody ul{margin:6px 0;padding-left:20px}.telabody li{margin:4px 0}
+.telabody code{font-family:var(--code);background:#0c0c0c;border:1px solid #333;padding:1px 4px;color:#fff}
+.telabody .icorow{grid-template-columns:46px minmax(0,1fr);margin:8px 0}
+.telabody .icorow .ib{width:42px;height:42px;background:#e9e9e9;border:1px solid #000}
+.telabody .kv{gap:6px 14px}
+.telabody .kv kbd{background:#000;color:#fff;border-color:#555}
+
 .eggdlg .db p{color:#e6e6e6!important;font-size:15px;line-height:1.55}.eggdlg .db b{color:#fff}.sympop{position:absolute;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px;z-index:5}.sympop[hidden]{display:none}.spbox{position:relative;background:#fff;color:#111;border:1px solid #000;border-radius:0;width:min(420px,100%);padding:18px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}.spbox .spx{position:absolute;top:6px;right:6px;width:40px;height:40px;border:1px solid #111;background:#111;color:#fff;border-radius:0;cursor:pointer;font-size:16px}.spbox .sybig{font:700 34px var(--code);color:#000}.spbox b{display:block;font-size:17px;margin:4px 0}.spbox p{color:#333!important;font-size:15px;line-height:1.5}.spbox pre{font:14px var(--code);background:#f2f2f2;color:#111;border:1px solid #ccc;padding:10px;border-radius:0;overflow-x:auto;margin:8px 0 0}
 .symdlg .df{background:#0c0c0c;border-color:#333}.symdlg .df button{background:#222;color:#eee;border-color:#555}
 .qmark{flex:none;width:34px;height:34px;border-radius:0;background:#1f6feb;color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
@@ -263,6 +277,19 @@ table.bm tr.pt td b{font-weight:600}
 .dwh button{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:0;min-width:40px;min-height:36px;cursor:pointer;font-size:15px}
 .dwnav{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;background:#f2f2f2;border-bottom:1px solid #d6d6d6;flex:none;scrollbar-width:none}
 .dwnav::-webkit-scrollbar{display:none}
+.dwnavw{display:flex;flex:none;background:#f2f2f2;border-bottom:1px solid #d6d6d6}
+.dwnavw .dwnav{flex:1;min-width:0;border-bottom:0}
+.navarr{flex:none;width:38px;border:0;border-left:1px solid #d6d6d6;background:#e6e6e6;color:#111;font-size:13px;cursor:pointer}
+.navarr:hover{background:#d4d4d4}
+.admflat .sw{border:0;background:transparent;padding:8px 0;margin:2px 0}
+.admflat .row{margin:8px 0}.zrow{display:flex;align-items:center;gap:10px;padding:8px 0}.zrow b{margin-right:6px}.zrow button{width:34px;height:34px;border:1px solid #9e9e9e;background:#fff;font-size:18px;cursor:pointer}.zrow button:hover{background:#e6e6e6}.zrow span{min-width:48px;text-align:center;font-weight:700}.cursz{display:flex;gap:18px;padding:0 0 8px 32px}.cursz label{display:flex;gap:6px;align-items:center;cursor:pointer}.cursz input{width:20px;height:20px;margin:0;accent-color:#111;cursor:pointer}.admst{font-size:13px;color:#555;margin:0 0 6px}.v2btn{display:block;border:0;background:transparent;padding:8px 0;font:inherit;font-weight:700;color:#555;cursor:pointer;text-align:left}.v2btn:hover{color:#111;text-decoration:underline}
+html.presenter,html.presenter *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M3 2 L3 36 L12 28 L18 42 L24 39 L18 26 L30 26 Z' fill='%23087a32' stroke='%23fff' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2,auto!important}
+html.presenter.cur2,html.presenter.cur2 *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 44 44'%3E%3Cpath d='M3 2 L3 36 L12 28 L18 42 L24 39 L18 26 L30 26 Z' fill='%23087a32' stroke='%23fff' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3,auto!important}
+html.cur2 .clickfx{width:30px;height:30px;margin:-15px 0 0 -15px}
+.clickfx{position:fixed;z-index:9999;width:18px;height:18px;margin:-9px 0 0 -9px;background:#087a32;pointer-events:none;animation:clickfx .55s ease-out forwards}
+
+@keyframes clickfx{to{transform:scale(3.4);opacity:0}}
+
 .dwnav button{flex:none;border:1px solid #c6c6c6;background:#fff;border-radius:0;padding:6px 12px;cursor:pointer;min-height:34px}
 .dwnav button.on{background:#111;color:#fff;border-color:#111}
 .dwb{flex:1;overflow:auto;padding:14px 16px 40px;font-size:15px;line-height:1.55}
@@ -293,7 +320,7 @@ table.bm tr.pt td b{font-weight:600}
 .icorow .ib{width:38px;height:38px;border:1px solid #d5dbe2;background:var(--ui);border-radius:0;display:grid;place-items:center}
 .icorow svg{width:24px;height:24px}
 .sw{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #e0e5ea;border-radius:0;margin:6px 0;cursor:pointer;background:#fff}.sw input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#111}.sw small{display:block;color:#5d6b7a;font-size:12.5px}
-.dwnav button:disabled{opacity:.55;cursor:default}.dwnav button.adm{border-color:#b98b00;color:#7a5600}.dwnav button.adm.on{background:#7a5600;color:#fff}
+.dwnav button:disabled{opacity:.55;cursor:default}.dwnav button.adm{border-color:#9e9e9e;color:#000}.dwnav button.adm.on{background:#9e9e9e;color:#000;border-color:#9e9e9e}
 .drive{background:#f2f2f2;border:1px solid #bbb;border-radius:0;padding:10px 12px;margin:10px 0}
 .errt{width:100%;border-collapse:collapse;font-size:13.5px}
 .errt td{border-bottom:1px solid #e3e7ec;padding:7px 4px;vertical-align:top}
@@ -302,7 +329,7 @@ table.bm tr.pt td b{font-weight:600}
 </style>
 <aside id="drawer" aria-label="Aulas e guia">
   <div class="dwh"><h2 id="dwtitle">Aulas</h2><button type="button" id="dwclose" aria-label="Fechar">✕</button></div>
-  <div class="dwnav" id="dwnav"></div>
+  <div class="dwnavw"><div class="dwnav" id="dwnav"></div><button type="button" class="navarr" data-dir="-1" aria-label="Voltar abas">&#9664;</button><button type="button" class="navarr" data-dir="1" aria-label="Avançar abas">&#9654;</button></div>
   <div class="dwb" id="dwb"></div>
 </aside>
 
@@ -706,20 +733,20 @@ ${[["i-new","Novo arquivo | folha com + |","Abre o menu New. Na aula usamos <b>E
 ["Process returned 0 (0x0)","Deu tudo certo: o programa terminou normalmente"]
 ].map(([a,b])=>`<tr><td>${esc(a)}</td><td>${b}</td></tr>`).join("")}</table>
 <p style="margin-top:12px">Dica: o número da linha no erro às vezes aponta para a linha <b>de baixo</b>. Se não achar o problema, olhe a linha anterior</p>`},
-{id:"aula1",aula:true,nav:"Aula 01",title:"Introdução aos Algoritmos",html:()=>lessonHtml("Aula 01 · Introdução aos Algoritmos",`
+{id:"aula1",aula:true,nav:"Aula 01",title:"Introdução aos Algoritmos",html:()=>lessonHtml("Aula 01 - Introdução aos Algoritmos",`
 <p>Um <b>algoritmo</b> é uma sequência <b>finita</b> de ações que resolve um problema, como uma receita de bolo ou um manual de instruções. O computador segue essas instruções sem adivinhar nada</p>
 <div class="card"><b>As 3 regras de ouro</b><ul><li><b>Finito</b>: precisa ter um fim</li><li><b>Bem definido</b>: cada passo tem um só significado, sem ambiguidade</li><li><b>Efetivo</b>: realmente resolve o que foi proposto</li></ul></div>
 <p><b>Algoritmo x programa:</b> o algoritmo é a ideia, o plano | pode ser escrito no papel |. O programa é esse algoritmo traduzido para uma linguagem que o computador entende, como o C</p>
 <p><b>Eficiência:</b> pense no algoritmo para se vestir. Colocar as meias e os sapatos antes da calça funciona, mas dá muito mais trabalho. Na programação também existem caminhos melhores e piores para o mesmo resultado</p>
 <p>A palavra vem do matemático persa <b>Al-Khwarizmi</b>, do século IX, que também deu origem a "algarismo" e "álgebra"</p>`,"a1")},
-{id:"aula2",aula:true,nav:"Aula 02",title:"Lógica e Linguagens de Programação",html:()=>lessonHtml("Aula 02 · Lógica e Linguagens de Programação",`
+{id:"aula2",aula:true,nav:"Aula 02",title:"Lógica e Linguagens de Programação",html:()=>lessonHtml("Aula 02 - Lógica e Linguagens de Programação",`
 <p>A <b>lógica de programação</b> é a "gramática" da computação: organiza o pensamento em passos claros que o computador consegue executar</p>
 <p>O computador só entende <b>binário</b> | 0 e 1 |. As linguagens de programação são a ponte entre nós e a máquina:</p>
 <ul><li><b>Compilador</b>: traduz o código todo antes de executar. Exemplo: C e C++</li><li><b>Interpretador</b>: lê e executa linha por linha. Exemplo: Python e JavaScript</li></ul>
 <p><b>Baixo nível</b> fica perto da máquina | Assembly |. <b>Alto nível</b> fica perto de como pensamos | Python, JavaScript |</p>
 <p>O C é uma linguagem <b>estrutural</b>: organiza o programa em blocos de sequência, decisão e repetição. Linguagens orientadas a objetos | Java, C++ | organizam o código em objetos com dados e ações</p>
 <div class="card">No Code::Blocks, quando você aperta <kbd>F9</kbd>, ele chama o compilador <b>gcc</b>. Você vê isso acontecendo na aba <b>Build log</b>: primeiro o gcc compila | <code>-c</code> |, depois monta o .exe, e só então o programa roda</div>`,"a2")},
-{id:"aula3",aula:true,nav:"Aula 03",title:"Linguagem de Programação C",html:()=>lessonHtml("Aula 03 · Linguagem de Programação C",`
+{id:"aula3",aula:true,nav:"Aula 03",title:"Linguagem de Programação C",html:()=>lessonHtml("Aula 03 - Linguagem de Programação C",`
 <p>O C foi criado por volta de 1972 para escrever o sistema UNIX e serviu de base para C++, Java e muitas outras</p>
 <h4>Primeiro passo no Code::Blocks</h4>
 <ol><li>Toque na <b>folha com +</b> e escolha <b>Empty file</b></li><li>Salve | disquete | com um nome terminado em <b>.c</b>, por exemplo <code>aula03.c</code></li><li>Digite o código</li><li>Toque na <b>engrenagem com a seta verde</b> ou aperte <kbd>F9</kbd></li></ol>
@@ -737,7 +764,7 @@ ${exList(["a3c1","a3c1b","a3d2","a3c3"])}
 <p>Variáveis reservam espaço na memória e precisam ser declaradas antes de usar. <code>int</code> guarda inteiros | idade | e <code>float</code> guarda números com casas decimais | altura |. No printf, use <code>%d</code> para int e <code>%.2f</code> para float com 2 casas</p>
 ${exList(["a3c2"])}
 ${chalCard("d3")}`,"a3")},
-{id:"aula4",aula:true,nav:"Aula 04",title:"Funções Principais",html:()=>lessonHtml("Aula 04 · Funções Principais",`
+{id:"aula4",aula:true,nav:"Aula 04",title:"Funções Principais",html:()=>lessonHtml("Aula 04 - Funções Principais",`
 <p>Uma <b>função</b> é um bloco de código que faz uma tarefa e pode ser usado várias vezes. A <b>main</b> é a função principal: é onde a execução começa, e só existe uma</p>
 <h4>Bibliotecas</h4>
 <ul><li><code>&lt;stdio.h&gt;</code>: entrada e saída, como printf e scanf</li><li><code>&lt;math.h&gt;</code>: matemática, como sqrt | raiz | e pow | potência |</li><li><code>&lt;stdlib.h&gt;</code>: conversões, como atoi | texto para int | e atof | texto para float |</li></ul>
@@ -756,32 +783,19 @@ ${exList(["a4c4","a4c5","a4c6","a4c7"])}
 ${chalCard("d4")}${chalCard("t1")}${chalCard("t3")}`,"a4")}
 ];
 
-LESSONS.push({id:"admin",admin:true,nav:"Admin",html:()=>adminHtml()});
+LESSONS.push({id:"admin",admin:true,nav:"Administrador",html:()=>adminHtml()});
 const EXA={a3:"aula3",a4:"aula4"};const exAula=id=>EXA[id.slice(0,2)];
 const CHA={d3:"aula3",d4:"aula4",t1:"aula4",t3:"aula4"};
-let REL={},isAdmin=false,asStudent=false,dbRef=null,relState="loading",relAt=0,saving=false;
-const canSee=id=>{const L=LESSONS.find(l=>l.id===id);if(!L)return false;if(L.admin)return isAdmin;if(!L.aula)return true;return (isAdmin&&!asStudent)||!!REL[id]};
+let SHOWV2=false,REL={},MOSTRAR=false,pwAdmin=false,isAdmin=false,asStudent=false,dbRef=null,relState="loading",relAt=0,saving=false;
+const amAdmin=()=>isAdmin||pwAdmin;
+const canSee=id=>{const L=LESSONS.find(l=>l.id===id);if(!L)return false;if(L.admin)return amAdmin();if(!L.aula)return true;return (amAdmin()&&!asStudent)||!!REL[id]};
+function syncAulasBtn(){SHOW_AULAS=MOSTRAR||pwAdmin;const b=$("btnAulas");b.hidden=!SHOW_AULAS;b.textContent=amAdmin()?"Administrador":"Aulas";if(!SHOW_AULAS&&$("drawer").classList.contains("on"))closeDrawer()}
 function adminHtml(){
- const aulas=LESSONS.filter(l=>l.aula);
- const on=aulas.filter(l=>REL[l.id]).length;
- return `<h3>Área do professor</h3>
-<p>Só a sua conta vê esta aba. Daqui você escolhe quais aulas os alunos podem abrir</p>
-<div class="card"><b>Aulas liberadas para os alunos</b> <span class="tag">${on} de ${aulas.length}</span>
-${relState==="off"?`<p class="drive" style="margin:8px 0">Não consegui conectar ao banco de dados agora. As mudanças não serão salvas. Recarregue a página</p>`:""}
-<div style="margin-top:8px">${aulas.map(l=>`<label class="sw"><input type="checkbox" data-rel="${l.id}" ${REL[l.id]?"checked":""} ${relState!=="ok"||saving?"disabled":""}><span><b>${esc(l.nav)}</b> · ${esc(l.title||"")}<small>${REL[l.id]?"Liberada: os alunos veem o conteúdo, os códigos e os desafios":"Bloqueada: os alunos veem só \"em breve\""}</small></span></label>`).join("")}</div>
-<div class="row"><button class="btn sec" data-relall="1" ${relState!=="ok"?"disabled":""}>Liberar todas</button><button class="btn sec" data-relall="0" ${relState!=="ok"?"disabled":""}>Bloquear todas</button></div>
-<p style="font-size:13px;color:#555;margin-bottom:0">${relAt?"Última alteração: "+new Date(relAt).toLocaleString("pt-BR"):"Nenhuma aula liberada ainda"} A mudança vale na hora para quem estiver com a página aberta</p></div>
-<div class="card"><b>Ver como aluno</b><p>Mostra a página como os alunos veem agora, só com as aulas liberadas</p><label class="sw"><input type="checkbox" id="asStudent" ${asStudent?"checked":""}><span>Visão do aluno</span></label></div>
-<h4>Como o projeto funciona</h4>
-<ul>
-<li><b>Simulador do Code::Blocks</b>: a tela imita o Code::Blocks 25.03, com os mesmos ícones, o Workspace, o Logs &amp; others e a janela do console</li>
-<li><b>Compilador próprio</b>: o código C é conferido e executado no navegador do aluno, sem instalar nada. Ele cobre o conteúdo até a Aula 04 | e também if, for, while e switch |. Não é o gcc completo</li>
-<li><b>Erros traduzidos</b>: os erros aparecem em inglês como no Code::Blocks, e cada um vem com a explicação em português no Build messages</li>
-<li><b>Aulas</b>: cada aula tem resumo, os códigos dos seus slides, uma atividade de múltipla escolha e desafios que se conferem sozinhos</li>
-<li><b>Liberação</b>: as abas Comece aqui, Conheça a tela e Erros traduzidos ficam sempre abertas. As aulas só aparecem depois que você libera aqui</li>
-<li><b>O que fica salvo</b>: o código e o progresso de cada aluno ficam no navegador do aparelho dele. A liberação das aulas fica salva no servidor e vale para todos</li>
-<li><b>Quem abre</b>: para ver as aulas liberadas, o aluno precisa entrar na página com uma conta. Sem conta, ele vê o simulador e as abas gerais</li>
-</ul>`;
+ return `<div class="admflat">
+<label class="sw"><input type="checkbox" id="presenter" ${PRESENTER?"checked":""}><span><b>Cursor grande</b></span></label>
+<div class="cursz"><label><input type="checkbox" data-cursz="1" ${CURSZ===1?"checked":""}> Grande</label><label><input type="checkbox" data-cursz="2" ${CURSZ===2?"checked":""}> Mega grande</label></div>
+<button type="button" class="v2btn" data-act="v2">Versão 02 - Tenho que terminar</button>
+</div>`;
 }
 function exList(ids){return `<div class="card"><b>Códigos da aula</b>${ids.map(id=>`<div class="row" style="align-items:center;justify-content:space-between"><span>${esc(EX[id].title)}</span><button class="btn sec" data-ex="${id}">Abrir no editor</button></div>`).join("")}</div>`}
 function chalCard(id){const c=CHAL[id];const done=S.prog.ch[id];return `<div class="card"><span class="tag ${done?"done":""}">${done?"Concluído":"Desafio"}</span><b>${esc(c.title)}</b><p>${esc(c.desc)}</p>${c.expect?`<pre>${esc(c.expect)}</pre>`:""}<div class="row"><button class="btn" data-ch="${id}">Abrir desafio</button></div></div>`}
@@ -1174,6 +1188,9 @@ function cmd(c,btn){
   case "stopdbg":return stopDbg();
   case "bp":return toggleBp(caretPos());
   case "panel":return toggleMgmt();
+  case "zoomin":return codeZoom(1);
+  case "zoomout":return codeZoom(-1);
+  case "zoomreset":return codeZoom(0);
   case "logs":return showLogs();
   case "comment":return commentSel(true);
   case "uncomment":return commentSel(false);
@@ -1188,7 +1205,7 @@ function cmd(c,btn){
 const MENUS={
  file:[["New","Novo","",null,"sub:new"],["Open...","Abrir","Ctrl+O","open"],["Save file","Salvar arquivo","Ctrl+S","save"],["Save all files","Salvar todos","Ctrl+Shift+S","saveall"],"hr",["Copiar código","Para colar no Drive","","copycode"],["Close file","Fechar arquivo","Ctrl+W","close"]],
  edit:[["Undo","Desfazer","Ctrl+Z","undo"],["Redo","Refazer","Ctrl+Y","redo"],"hr",["Cut","Recortar","Ctrl+X","cut"],["Copy","Copiar","Ctrl+C","copy"],["Paste","Colar","Ctrl+V","paste"],"hr",["Select all","Selecionar tudo","Ctrl+A","selall"],["Comment","Comentar linhas","Ctrl+Shift+C","comment"]],
- view:[["Manager","Management / Workspace","Shift+F2","panel"],["Logs","Logs & others","F2","logs"]],
+ view:[["Manager","Management / Workspace","Shift+F2","panel"],["Logs","Logs & others","F2","logs"],"hr",["Zoom in","Aumentar o código","Ctrl+Roda","zoomin"],["Zoom out","Diminuir o código","Ctrl+Roda","zoomout"],["Normal size","Tamanho normal","Ctrl+0","zoomreset"]],
  project:[["Nenhum projeto","","",null]],
  build:[["Build","Compilar","Ctrl+F9","build"],["Run","Executar","Ctrl+F10","run"],["Build and run","Compilar e executar","F9","buildrun"],["Rebuild","Recompilar","Ctrl+F11","rebuild"],"hr",["Abort","Interromper","","abort"]],
  debug:[["Nenhuma opção","","",null]],
@@ -1232,9 +1249,15 @@ const SYMS=[
  ["return 0","Return","É o fim do programa. O return 0 fica na última linha dentro da main, antes da chave de fechamento, e avisa que o programa terminou sem erro. A chave só fecha o bloco, quem encerra o programa é o return","int main() {\n    printf(\"Ola!\");\n    return 0;\n}","return 0;"]
 ];
 function symDialog(){
- dialog({title:"Símbolos | Funções",body:`<div class="symgrid">${SYMS.map((x,i)=>`<button type="button" class="symb" data-s="${i}"><span class="sy">${esc(x[0])}</span><span>${esc(x[1])}</span></button>`).join("")}</div>`,buttons:[["Fechar"]],onOpen:bk=>{const d=bk.querySelector(".dlg");d.style.width="min(560px,100%)";d.classList.add("symdlg");const pop=document.createElement("div");pop.className="sympop";pop.hidden=true;pop.innerHTML='<div class="spbox" role="dialog" aria-label="Detalhe do símbolo"><button type="button" class="spx" aria-label="Fechar">✕</button><div class="spc"></div></div>';d.appendChild(pop);const closePop=()=>{pop.hidden=true;bk.querySelectorAll(".symb").forEach(x=>x.classList.remove("on"))};pop.addEventListener("click",e=>{if(e.target===pop||e.target.closest(".spx"))closePop()});bk.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pop.hidden){e.stopPropagation();closePop()}},true);bk.querySelector(".db").addEventListener("click",e=>{const b=e.target.closest(".symb");if(!b)return;bk.querySelectorAll(".symb").forEach(x=>x.classList.toggle("on",x===b));const x=SYMS[+b.dataset.s];pop.querySelector(".spc").innerHTML=`<div class="sybig">${esc(x[0])}</div><b>${esc(x[1])}</b><p>${esc(x[2])}</p><pre>${esc(x[3])}</pre>`;pop.hidden=false;pop.querySelector(".spx").focus()})}});
+ dialog({title:"Símbolos | Funções",body:`<div class="symgrid">${SYMS.map((x,i)=>`<button type="button" class="symb" data-s="${i}"><span class="sy">${esc(x[0])}</span><span>${esc(x[1])}</span></button>`).join("")}</div>`,buttons:[["Fechar"]],onOpen:bk=>{const d=bk.querySelector(".dlg");d.style.width="min(560px,100%)";d.classList.add("symdlg","symsize");const pop=document.createElement("div");pop.className="sympop";pop.hidden=true;pop.innerHTML='<div class="spbox" role="dialog" aria-label="Detalhe do símbolo"><button type="button" class="spx" aria-label="Fechar">✕</button><div class="spc"></div></div>';d.appendChild(pop);const closePop=()=>{pop.hidden=true;bk.querySelectorAll(".symb").forEach(x=>x.classList.remove("on"))};pop.addEventListener("click",e=>{if(e.target===pop||e.target.closest(".spx"))closePop()});bk.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pop.hidden){e.stopPropagation();closePop()}},true);bk.querySelector(".db").addEventListener("click",e=>{const b=e.target.closest(".symb");if(!b)return;bk.querySelectorAll(".symb").forEach(x=>x.classList.toggle("on",x===b));const x=SYMS[+b.dataset.s];pop.querySelector(".spc").innerHTML=`<div class="sybig">${esc(x[0])}</div><b>${esc(x[1])}</b><p>${esc(x[2])}</p><pre>${esc(x[3])}</pre>`;pop.hidden=false;pop.querySelector(".spx").focus()})}});
 }
 $("btnSym").onclick=()=>{hideMenu();symDialog()};
+$("btnTela").onclick=()=>{hideMenu();telaDialog()};
+function telaDialog(){
+ const L=LESSONS.find(l=>l.id==="tela");let h=L.html();
+ h=h.replace(/<h3>[\s\S]*?<\/h3>/,"").replace(/<p>A tela tem quatro áreas principais[\s\S]*?<\/p>/,"").replace(/<div class="row"><button class="btn" data-act="tour">[\s\S]*?<\/div>/,"");
+ dialog({title:"Conheça o Code::Blocks",body:'<div class="telabody">'+h+'</div>',buttons:[["Fechar"]],onOpen:bk=>{const d=bk.querySelector(".dlg");d.style.width="min(900px,100%)";d.classList.add("symdlg","teladlg")}});
+}
 
 /* ---------- Atalhos ---------- */
 document.addEventListener("keydown",e=>{
@@ -1254,10 +1277,11 @@ document.addEventListener("keydown",e=>{
 /* ---------- Aulas (gaveta) ---------- */
 let curLesson="inicio";
 function openDrawer(id){curLesson=id||curLesson;$("drawer").classList.add("on");renderDrawer()}
-function closeDrawer(){$("drawer").classList.remove("on")}
+function closeDrawer(){$("drawer").classList.remove("on");SHOWV2=false}
 function renderDrawer(){
- if(!canSee(curLesson)||(!SHOW_AULAS&&LESSONS.find(l=>l.id===curLesson&&(l.aula||l.admin))))curLesson="inicio";
- $("dwnav").innerHTML=LESSONS.filter(l=>(!l.admin||isAdmin)&&(SHOW_AULAS||!(l.aula||l.admin))).map(l=>{const ok=canSee(l.id);const lockedForStudents=l.aula&&!REL[l.id];return `<button type="button" class="${l.id===curLesson?"on":""}${l.admin?" adm":""}" data-goto="${l.id}" ${ok?"":"disabled"}>${esc(l.nav)}${!ok?" · em breve":(lockedForStudents&&isAdmin&&!asStudent?" · bloqueada":"")}</button>`}).join("");
+ const admView=amAdmin()&&!asStudent;
+ if(!canSee(curLesson)||(!SHOW_AULAS&&LESSONS.find(l=>l.id===curLesson&&(l.aula||l.admin)))||(admView&&curLesson!=="admin"&&!(SHOWV2&&LESSONS.find(l=>l.id===curLesson&&l.aula)))||curLesson==="tela"||curLesson==="erros")curLesson=admView?"admin":"inicio";
+ $("dwnav").innerHTML=[...LESSONS.filter(l=>l.admin),...LESSONS.filter(l=>!l.admin)].filter(l=>(!l.admin||amAdmin())&&(SHOW_AULAS||!(l.aula||l.admin))&&l.id!=="tela"&&l.id!=="erros"&&!(admView&&!l.admin&&!(SHOWV2&&l.aula))).map(l=>{const ok=canSee(l.id);const lockedForStudents=l.aula&&!REL[l.id];return `<button type="button" class="${l.id===curLesson?"on":""}${l.admin?" adm":""}" data-goto="${l.id}" ${ok?"":"disabled"}>${esc(l.nav)}${!ok?" - em breve":(lockedForStudents&&amAdmin()&&!asStudent?" - bloqueada":"")}</button>`}).join("");
  const L=LESSONS.find(l=>l.id===curLesson);$("dwtitle").textContent=L.nav==="Comece aqui"?"Aulas":L.nav;
  $("dwb").innerHTML=L.html();$("dwb").scrollTop=0;
  const sel=$("dwnav").querySelector(".on");sel&&sel.scrollIntoView({block:"nearest",inline:"center"});
@@ -1266,12 +1290,29 @@ function renderDrawer(){
 function markQ(id,i,v){const q=QUIZ[id][i];const box=document.querySelectorAll(`input[name="${id}_${i}"]`);box.forEach(b=>{const l=b.closest("label");l.classList.remove("right","wrong");if(+b.value===q.a&&+b.value===v)l.classList.add("right");else if(+b.value===v)l.classList.add("wrong")});$(`fb_${id}_${i}`).textContent=(v===q.a?"Certo! ":"Ainda não. ")+q.e}
 $("dwb").addEventListener("change",e=>{const i=e.target;
  if(i.dataset.rel){setRel({[i.dataset.rel]:i.checked});return}
+ if(i.id==="mostrarAulas"){setMostrar(i.checked);return}
+ if(i.id==="presenter"){setPresenter(i.checked);return}
+ if(i.dataset.cursz){setCurSz(+i.dataset.cursz);if(!PRESENTER)setPresenter(true);renderDrawer();return}
  if(i.id==="asStudent"){asStudent=i.checked;if(asStudent)curLesson="inicio";renderDrawer();toast(asStudent?"Visão do aluno ligada":"Visão do professor");return}
  if(i.type!=="radio")return;const [id,n]=i.name.split("_");S.prog.quiz[id]=S.prog.quiz[id]||{};S.prog.quiz[id][n]=+i.value;persist();markQ(id,+n,+i.value)});
-$("dwb").addEventListener("click",e=>{const x=e.target.closest("[data-ex]"),c=e.target.closest("[data-ch]"),g=e.target.closest("[data-goto]"),a=e.target.closest("[data-act]");if(x){openExample(x.dataset.ex);closeDrawer()}if(c)openChal(c.dataset.ch);if(g){curLesson=g.dataset.goto;renderDrawer()}if(a&&a.dataset.act==="tour"){closeDrawer();startTour()}if(a&&a.dataset.act==="firstlesson"){const f=LESSONS.find(l=>l.aula&&canSee(l.id));if(f){curLesson=f.id;renderDrawer()}else toast("Nenhuma aula liberada ainda. O professor libera conforme as aulas acontecem",3500)}
+$("dwb").addEventListener("click",e=>{const x=e.target.closest("[data-ex]"),c=e.target.closest("[data-ch]"),g=e.target.closest("[data-goto]"),a=e.target.closest("[data-act]");if(x){openExample(x.dataset.ex);closeDrawer()}if(c)openChal(c.dataset.ch);if(g){curLesson=g.dataset.goto;renderDrawer()}if(a&&a.dataset.act==="tour"){closeDrawer();startTour()}const zb=e.target.closest("[data-z]");if(zb){codeZoom(+zb.dataset.z);return}
+ if(a&&a.dataset.act==="v2"){SHOWV2=true;curLesson="aula1";renderDrawer();return}if(a&&a.dataset.act==="firstlesson"){const f=LESSONS.find(l=>l.aula&&canSee(l.id));if(f){curLesson=f.id;renderDrawer()}else toast("Nenhuma aula liberada ainda. O professor libera conforme as aulas acontecem",3500)}
  const ra=e.target.closest("[data-relall]");if(ra){const v=ra.dataset.relall==="1";const o={};LESSONS.filter(l=>l.aula).forEach(l=>o[l.id]=v);setRel(o)}});
-$("dwnav").addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(g&&!g.disabled){curLesson=g.dataset.goto;renderDrawer()}});
-$("dwclose").onclick=closeDrawer;$("btnAulas").onclick=()=>openDrawer();
+$("dwnav").addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(g&&!g.disabled){curLesson=g.dataset.goto;if(curLesson==="admin")SHOWV2=false;renderDrawer()}});
+$("dwclose").onclick=closeDrawer;
+const ZSTEPS=[.8,.9,1,1.15,1.3,1.5,1.75,2,2.5];let CODEZ=1;try{const z=parseFloat(localStorage.getItem("labc_codez"));if(ZSTEPS.includes(z))CODEZ=z}catch(e){}
+function applyZoom(){document.querySelector(".editor").style.zoom=CODEZ;const zv=$("zval");if(zv)zv.textContent=Math.round(CODEZ*100)+"%"}
+function codeZoom(d){let i=ZSTEPS.indexOf(CODEZ);if(i<0)i=2;i=d===0?2:Math.max(0,Math.min(ZSTEPS.length-1,i+d));CODEZ=ZSTEPS[i];applyZoom();try{localStorage.setItem("labc_codez",String(CODEZ))}catch(e){}toast("Zoom do código: "+Math.round(CODEZ*100)+"%",1200)}
+applyZoom();
+document.querySelector(".editor").addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();codeZoom(e.deltaY<0?1:-1)},{passive:false});
+document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;if(!e.target.closest||!e.target.closest(".editor"))return;if(e.key==="="||e.key==="+"){e.preventDefault();codeZoom(1)}else if(e.key==="-"){e.preventDefault();codeZoom(-1)}else if(e.key==="0"){e.preventDefault();codeZoom(0)}},true);
+document.querySelectorAll(".navarr").forEach(b=>b.onclick=()=>$("dwnav").scrollBy({left:+b.dataset.dir*220,behavior:"auto"}));
+let PRESENTER=false,CURSZ=1;try{PRESENTER=localStorage.getItem("labc_presenter")==="1";CURSZ=localStorage.getItem("labc_cursz")==="2"?2:1}catch(e){}
+function setCurSz(n){CURSZ=n;document.documentElement.classList.toggle("cur2",n===2);try{localStorage.setItem("labc_cursz",String(n))}catch(e){}}
+document.documentElement.classList.toggle("cur2",CURSZ===2);
+function setPresenter(v){PRESENTER=v;document.documentElement.classList.toggle("presenter",v);try{localStorage.setItem("labc_presenter",v?"1":"0")}catch(e){}toast(v?"Cursor grande ligado":"Cursor normal",1800)}
+document.documentElement.classList.toggle("presenter",PRESENTER);
+document.addEventListener("pointerdown",e=>{if(!PRESENTER||e.pointerType==="touch")return;const c=document.createElement("div");c.className="clickfx";c.style.left=e.clientX+"px";c.style.top=e.clientY+"px";document.body.appendChild(c);setTimeout(()=>c.remove(),600)},true);$("btnAulas").onclick=()=>openDrawer();
 /* ---------- Acesso escondido as Aulas ---------- */
 const AULAS_H="49ce01d41acfd3cc4584f304f090ba0e11f816e2dd09a396542faeb4d6420509";
 function sha256hex(str){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
@@ -1281,18 +1322,18 @@ function sha256hex(str){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3
   let[a,b2,c,d,e,f,g,hh]=h;for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+w[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&b2)^(a&c)^(b2&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0}
   h=[h[0]+a,h[1]+b2,h[2]+c,h[3]+d,h[4]+e,h[5]+f,h[6]+g,h[7]+hh].map(x=>x|0)}
  return h.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")}
-function showAulas(){SHOW_AULAS=true;$("intro").classList.remove("on");try{sessionStorage.setItem("labc_aulas","1")}catch(e){}const b=$("btnAulas");b.hidden=false;b.textContent=isAdmin?"Aulas · Admin":"Aulas";openDrawer()}
+function showAulas(){pwAdmin=true;try{sessionStorage.setItem("labc_aulas","1")}catch(e){}$("intro").classList.remove("on");syncAulasBtn();curLesson="admin";openDrawer()}
 function askAulas(){
- if(SHOW_AULAS){openDrawer();return}
+ if(pwAdmin){curLesson="admin";openDrawer();return}
  dialog({title:"Acesso às aulas",body:'<p style="margin-top:0">Digite a senha do professor</p><input id="aulasPw" type="password" inputmode="numeric" autocomplete="off" style="width:100%;font-size:18px;padding:8px;border:1px solid #888"><p id="aulasErr" style="color:#b00;margin:8px 0 0" hidden>Senha incorreta</p>',
   buttons:[["Cancelar"],["Entrar",bk=>{const v=bk.querySelector("#aulasPw").value.trim();if(sha256hex("labc-aulas:"+v)===AULAS_H){setTimeout(showAulas,0);return true}bk.querySelector("#aulasErr").hidden=false;bk.querySelector("#aulasPw").select();return false},true]],
   onOpen:bk=>{bk.querySelector("#aulasPw").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();bk.querySelector('.df .pri').click()}})}});
 }
-try{if(sessionStorage.getItem("labc_aulas")==="1"){SHOW_AULAS=true;$("btnAulas").hidden=false}}catch(e){}
+try{if(sessionStorage.getItem("labc_aulas")==="1"){pwAdmin=true;syncAulasBtn()}}catch(e){}
 function checkHash(){if(/^#\/?aulas$/i.test(location.hash))askAulas()}
 window.addEventListener("hashchange",checkHash);setTimeout(checkHash,400);
 function easter(){dialog({title:"Code::Blocks 10.19?",body:'<p style="margin-top:0"><b>Seres humanos</b>, isso é uma pequena brincadeira minha</p><p>O Code::Blocks de verdade está na versão <b>25.03</b>. O número vem da data de lançamento: o 25 é o ano de 2025 e o 03 é o mês de março. Ele é gratuito, de código aberto, e vem com o compilador gcc do MinGW, que transforma o nosso código em C num programa</p><p>Aqui no simulador a versão virou <b>10.19</b> -&gt; o 10 é do maior jogador do século, <b>Lionel Messi</b>. E o 19 é do seu sucessor, <b>Lamine Yamal</b></p>',buttons:[["Fechar"]],onOpen:bk=>{const d=bk.querySelector(".dlg");d.style.width="min(560px,100%)";d.classList.add("symdlg","eggdlg")}})}
-(()=>{let n=0,t=0;const w=$("wtitle");w.addEventListener("click",e=>{if(e.target.closest("#ver10")){easter();return}const now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=5){n=0;askAulas()}});w.addEventListener("keydown",e=>{if(e.target.closest("#ver10")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();easter()}})})();
+(()=>{let n=0,t=0;const w=$("wtitle");w.addEventListener("click",e=>{if(e.target.closest("#ver10")){easter();return}const now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=3){n=0;askAulas()}});w.addEventListener("keydown",e=>{if(e.target.closest("#ver10")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();easter()}})})();
 document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.altKey&&(e.key==="a"||e.key==="A")){e.preventDefault();askAulas()}});
 
 /* ---------- Guia da tela ---------- */
@@ -1331,22 +1372,29 @@ $("btnTour").onclick=startTour;
 
 /* ---------- Inicio ---------- */
 window.addEventListener("resize",()=>{sizeTA();renderCon()});
+function dbSet(d){return Promise.race([dbRef.set(d),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),8000))])}
+async function setMostrar(v){
+ if(!dbRef||saving)return;saving=true;
+ try{await dbSet({liberadas:REL,mostrar:v,atualizado:Date.now()});MOSTRAR=v;relAt=Date.now();toast(v?"Botão Aulas ligado para os alunos":"Botão Aulas escondido para os alunos",2400)}
+ catch(e){toast("Não foi possível salvar. Só a conta do professor pode alterar",4000)}
+ saving=false;syncAulasBtn();if($("drawer").classList.contains("on"))renderDrawer();
+}
 async function setRel(changes){
  if(!dbRef||saving)return;saving=true;
  const next=Object.assign({},REL,changes);
- try{await dbRef.set({liberadas:next,atualizado:Date.now()});REL=next;relAt=Date.now();toast("Liberação salva para todos os alunos",2200)}
+ try{await dbSet({liberadas:next,mostrar:MOSTRAR,atualizado:Date.now()});REL=next;relAt=Date.now();toast("Liberação salva para todos os alunos",2200)}
  catch(e){toast("Não foi possível salvar. Só a conta do professor pode alterar",4000)}
  saving=false;if($("drawer").classList.contains("on"))renderDrawer();
 }
 async function initServer(){
  const C=window.claude;if(!C||!C.use){relState="off";return}
  try{const u=await C.use("user");isAdmin=!!(u&&(await u.isOwner()));}catch(e){isAdmin=false}
- if(isAdmin&&SHOW_AULAS){$("btnAulas").hidden=false;$("btnAulas").textContent="Aulas · Admin";cblog("Conta do professor reconhecida: aba Admin disponível")}
+ syncAulasBtn();
  let db=null;try{db=await C.use("db")}catch(e){}
  if(!db){relState="off";if($("drawer").classList.contains("on"))renderDrawer();return}
  dbRef=db.doc("config/aulas");
  const tm=setTimeout(()=>{if(relState==="loading"){relState="off";if($("drawer").classList.contains("on"))renderDrawer()}},10000);
- dbRef.onSnapshot(snap=>{clearTimeout(tm);relState="ok";const d=snap.exists?snap.data():null;REL=Object.assign({},(d&&d.liberadas)||{});relAt=(d&&d.atualizado)||0;if($("drawer").classList.contains("on"))renderDrawer()},()=>{clearTimeout(tm);relState="off"});
+ dbRef.onSnapshot(snap=>{clearTimeout(tm);relState="ok";const d=snap.exists?snap.data():null;REL=Object.assign({},(d&&d.liberadas)||{});MOSTRAR=!!(d&&d.mostrar);relAt=(d&&d.atualizado)||0;syncAulasBtn();if($("drawer").classList.contains("on"))renderDrawer()},()=>{clearTimeout(tm);relState="off"});
 }
 initServer();
 loadEditor();renderLogs();setDbgTools();
