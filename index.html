@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laboratório de C</title>
 <meta name="claude:search" content="Simulador de IDE no estilo Code::Blocks para estudar linguagem C pelo celular. O aluno digita código, compila e executa com F9, vê o Build log, o Build messages com erros traduzidos para o português, a janela do console e a depuração passo a passo. Inclui guia da tela e conteúdos das aulas iniciais de lógica e linguagem C">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>*,*::before,*::after{border-radius:0!important}
 :root{color-scheme:light;--ui:#f0f0f0;--ui2:#e3e3e3;--line:#c9c9c9;--ink:#1a1a1a;--mut:#5d5d5d;--sel:#cce4f7;--accent:#1f6feb;--ok:#1a7f37;--err:#c62828;--warn:#1557b0;--code:Consolas,"Cascadia Mono","Courier New",monospace}
 *{box-sizing:border-box;min-width:0}
@@ -293,7 +294,7 @@ html.cur2 .clickfx{width:30px;height:30px;margin:-15px 0 0 -15px}
 .dwnav button{flex:none;border:1px solid #c6c6c6;background:#fff;border-radius:0;padding:6px 12px;cursor:pointer;min-height:34px}
 .dwnav button.on{background:#111;color:#fff;border-color:#111}
 .dwb{flex:1;overflow:auto;padding:14px 16px 40px;font-size:15px;line-height:1.55}
-.dwb h3{font-size:19px;margin:6px 0 4px;color:#111;line-height:1.2}
+.dwb h3{font-family:"Archivo","Segoe UI",system-ui,sans-serif;font-size:21px;font-weight:800;font-stretch:118%;letter-spacing:-.01em;margin:6px 0 4px;color:#111;line-height:1.15}
 .dwb h4{font-size:15px;margin:18px 0 6px;color:#333}
 .dwb p{margin:6px 0}
 .dwb ul{margin:6px 0;padding-left:20px}
@@ -345,11 +346,11 @@ html.cur2 .clickfx{width:30px;height:30px;margin:-15px 0 0 -15px}
 #toast{position:fixed;z-index:95;left:50%;bottom:70px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:0;font-size:14px;max-width:92vw;display:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 </style>
 <style>
-#intro{position:fixed;inset:0;z-index:85;background:#111;color:#fff;overflow:auto;display:none}
+#intro{position:fixed;inset:0;z-index:85;background:#000;color:#fff;overflow:auto;display:none;font-family:"Archivo","Segoe UI",system-ui,sans-serif;font-stretch:100%}
 #intro.on{display:block}
 #intro .in{max-width:760px;margin:0 auto;padding:28px 20px 40px}
 #intro .badge{display:inline-flex;gap:8px;align-items:center;background:#2a2a2a;border-radius:0;padding:5px 12px;font-size:13px}
-#intro h2{font-size:clamp(28px,6vw,44px);line-height:1.08;margin:8px 0 14px;text-align:center}
+#intro h2{font-size:clamp(30px,6.4vw,58px);line-height:1;font-weight:900;font-stretch:125%;letter-spacing:-.02em;margin:8px 0 16px;text-align:center}
 #intro .lead{font-size:17px;line-height:1.55;color:#d0d0d0;margin:0 0 18px;text-align:justify;hyphens:none}
 #intro .shot{background:#f0f0f0;border-radius:0;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.35);margin:18px 0;color:#1a1a1a}
 #intro .shot .bar{display:flex;gap:4px;align-items:center;padding:6px 8px;border-bottom:1px solid #c9c9c9;background:#f0f0f0}
@@ -363,7 +364,7 @@ html.cur2 .clickfx{width:30px;height:30px;margin:-15px 0 0 -15px}
 #intro .why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 22px}
 #intro .why div{background:#1c1c1c;border:1px solid #3a3a3a;border-radius:0;padding:12px;font-size:15px;line-height:1.45}
 #intro .why b{display:block;color:#fff;margin-bottom:2px}
-#intro h3{font-size:22px;margin:26px 0 10px;text-align:center}
+#intro h3{font-size:24px;font-weight:800;font-stretch:118%;letter-spacing:-.01em;margin:26px 0 10px;text-align:center}
 @media(max-width:520px){#intro .why{grid-template-columns:1fr}}
 #intro .go{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:16px}
 #intro .go button{min-height:48px;padding:0 20px;border-radius:0;font-size:16px;font-weight:700;cursor:pointer;border:0;background:#fff;color:#111}
